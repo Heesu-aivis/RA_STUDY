@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIVIS Regulatory Affairs Study</title>
+<style>
+  :root{
+    --blue-light:#9DB2D6;--blue:#7E97C4;--blue-deep:#5E7AAE;--taupe:#A88B78;--taupe-light:#C2A892;
+    --ink:#2A3242;--muted:#6B7385;--bg:#F4F6FB;--card:#FFFFFF;--line:#E3E8F1;
+    --good:#3FAE78;--bad:#E2734B;--gold:#E0A93B;
+    --shadow:0 10px 30px rgba(56,72,110,.10);--radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased;}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+  header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:6px;height:68px}
+  .brand{display:flex;align-items:center;gap:12px;cursor:pointer;margin-right:10px}
+  .brand .logo{width:42px;height:50px}
+  .brand b{font-size:18px;letter-spacing:.2px}
+  .brand b span{color:var(--blue-deep)}
+  .brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.5px}
+  .nav .spacer{flex:1}
+  .nav .navlink{font-size:14px;color:var(--muted);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+  .nav .navlink:hover{background:var(--bg);color:var(--ink)}
+  .nav .navlink.active{background:#EAF0FA;color:var(--blue-deep)}
+  .nav .pts{font-size:13px;font-weight:800;color:var(--gold);background:#FBF3E0;border-radius:999px;padding:6px 13px;white-space:nowrap}
+
+  .hero{padding:48px 0 22px;text-align:center}
+  .hero .mascot-hero{width:130px;height:155px;margin:0 auto 10px;display:block;animation:bob 4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .hero h1{font-size:34px;margin:6px 0 8px;letter-spacing:-.5px}
+  .hero p{color:var(--muted);font-size:16px;max-width:600px;margin:0 auto}
+  .badge{display:inline-block;background:#EAF0FA;color:var(--blue-deep);font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;letter-spacing:.4px;margin-bottom:6px}
+
+  .myrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 20px;min-width:104px}
+  .stat .v{font-size:22px;font-weight:800;color:var(--blue-deep);line-height:1}
+  .stat .v small{font-size:13px;color:var(--muted);font-weight:600}
+  .stat .k{font-size:12px;color:var(--muted);margin-top:3px}
+  .resume{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:var(--blue-deep);color:#fff;font-weight:700;
+    font-size:14px;border:0;border-radius:12px;padding:11px 20px;cursor:pointer}
+  .resume:hover{filter:brightness(1.07)}
+
+  section.cats{padding:18px 0 60px}
+  .sec-title{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;margin:30px 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;cursor:pointer;
+    transition:transform .18s,box-shadow .18s,border-color .18s;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--blue-light)}
+  .card .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.5px;color:#fff;padding:5px 12px;border-radius:8px}
+  .card .doneflag{position:absolute;top:20px;right:20px;background:var(--good);color:#fff;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px}
+  .card h3{margin:14px 0 4px;font-size:20px}
+  .card .ko{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .pbar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0}
+  .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue-light),var(--blue-deep));border-radius:99px;transition:width .4s}
+  .pmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:12px}
+  .card .meta{display:flex;gap:16px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  .card .meta b{color:var(--ink)}
+  .card .arrow{position:absolute;right:22px;bottom:22px;color:var(--blue);font-size:22px;transition:transform .18s}
+  .card:hover .arrow{transform:translateX(4px)}
+
+  main.page{display:none;padding:34px 0 70px}
+  .crumb{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .crumb b{color:var(--blue-deep);cursor:pointer}
+  .detail-head{display:flex;align-items:center;gap:16px;margin-bottom:8px;flex-wrap:wrap}
+  .detail-head .tag{font-size:13px;font-weight:800;color:#fff;padding:6px 14px;border-radius:9px}
+  .detail-head h2{margin:0;font-size:28px}
+  .detail-sub{color:var(--muted);margin:0 0 26px}
+
+  .layout{display:grid;grid-template-columns:240px 1fr;gap:30px;align-items:start}
+  .toc{position:sticky;top:84px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .toc .toc-t{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px;padding:8px 10px 4px}
+  .toc .toc-hint{font-size:11px;color:var(--muted);padding:0 10px 8px;line-height:1.4}
+  .toc button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:9px;
+    font-size:14px;color:var(--muted);cursor:pointer;font-family:inherit;line-height:1.4}
+  .toc button:hover{background:var(--bg);color:var(--ink)}
+  .toc button.active{background:#EAF0FA;color:var(--blue-deep);font-weight:700}
+  .toc .ck{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:0 0 18px;font-size:12px;text-align:center;line-height:14px;color:#fff;cursor:pointer;transition:.15s}
+  .toc .ck:hover{border-color:var(--good);transform:scale(1.12)}
+  .toc .ck.on{background:var(--good);border-color:var(--good)}
+  .toc .quiz-link{margin-top:6px;border-top:1px solid var(--line);color:var(--taupe);font-weight:700}
+
+  .content{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:34px 38px;min-height:420px}
+  .content h3{font-size:23px;margin:0 0 4px}
+  .content .chap-no{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--blue);text-transform:uppercase}
+  .content h4{font-size:16px;margin:26px 0 8px;color:var(--ink)}
+  .content p{margin:10px 0;color:#3a4253}
+  .content ul,.content ol{margin:10px 0;padding-left:20px}
+  .content li{margin:7px 0;color:#3a4253}
+  .term{color:var(--blue-deep);font-weight:600}
+  .callout{background:#F3F7FD;border-left:4px solid var(--blue);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0}
+  .callout.tip{background:#F4F2EE;border-left-color:var(--taupe)}
+  .callout b{display:block;margin-bottom:3px;font-size:13px;letter-spacing:.3px}
+  .keyrow{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+  .keychip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px}
+  .keychip b{color:var(--blue-deep)}
+
+  .chap-nav{display:flex;justify-content:space-between;gap:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:22px}
+  .btn{border:0;border-radius:11px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+  .btn.ghost{background:var(--bg);color:var(--muted)}
+  .btn.ghost:hover{background:var(--line);color:var(--ink)}
+  .btn.primary{background:var(--blue-deep);color:#fff}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn.taupe{background:var(--taupe);color:#fff}
+  .btn.taupe:hover{filter:brightness(1.05)}
+  .btn.gold{background:var(--gold);color:#fff}
+  .btn:disabled{opacity:.4;cursor:default}
+
+  .quiz-stage{display:flex;gap:22px;align-items:flex-start}
+  .mascot-box{flex:0 0 150px;text-align:center;position:sticky;top:90px}
+  .mascot-box svg{width:120px;height:120px}
+  .mascot-name{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px}
+  .bubble{position:relative;background:#fff;border:2px solid var(--blue-light);border-radius:16px;padding:18px 20px;flex:1}
+  .bubble:before{content:"";position:absolute;left:-12px;top:30px;border:7px solid transparent;border-right-color:var(--blue-light)}
+  .bubble:after{content:"";position:absolute;left:-9px;top:30px;border:7px solid transparent;border-right-color:#fff}
+  .q-progress{font-size:12px;font-weight:800;color:var(--taupe);letter-spacing:.5px;margin-bottom:6px}
+  .q-text{font-size:18px;font-weight:700;margin:0 0 16px;line-height:1.5}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:13px 16px;font-size:15px;cursor:pointer;font-family:inherit;transition:.13s;color:var(--ink)}
+  .opt:hover{border-color:var(--blue-light);background:#fff}
+  .opt.correct{border-color:var(--good);background:#EBF8F1;color:#1f7a52}
+  .opt.wrong{border-color:var(--bad);background:#FBEEE8;color:#a8432a}
+  .opt.dim{opacity:.55}
+  .feedback-line{margin-top:14px;font-size:14px;padding:12px 14px;border-radius:10px;display:none}
+  .feedback-line.show{display:block}
+  .feedback-line.ok{background:#EBF8F1;color:#1f7a52}
+  .feedback-line.no{background:#FBEEE8;color:#a8432a}
+  .quiz-foot{margin-top:18px;display:flex;justify-content:flex-end}
+
+  .result{text-align:center;padding:10px 0}
+  .result .score{font-size:54px;font-weight:800;color:var(--blue-deep);line-height:1}
+  .result .score small{font-size:22px;color:var(--muted);font-weight:600}
+  .result h3{margin:14px 0 6px}
+  .result p{color:var(--muted)}
+  .result .mascot-result{width:120px;height:120px;margin:8px auto}
+  .pill{display:inline-block;background:#FBF3E0;color:var(--gold);font-weight:800;font-size:13px;padding:6px 14px;border-radius:999px;margin:6px 4px 0}
+
+  .feedback-sec{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 34px}
+  .feedback-sec h3{margin:0 0 4px;font-size:21px}
+  .feedback-sec .sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+  .stars{display:flex;gap:6px;margin:6px 0 18px}
+  .star{font-size:30px;color:#D7DEEA;cursor:pointer;transition:.12s;line-height:1}
+  .star.on{color:#F2B84B;transform:scale(1.05)}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .field input,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;font-size:14px;font-family:inherit;color:var(--ink);background:var(--bg);resize:vertical}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--blue-light);background:#fff}
+  .fb-list{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+  .fb-list h4{font-size:14px;color:var(--muted);margin:0 0 14px}
+  .fb-item{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:12px}
+  .fb-item .fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .fb-item .fname{font-weight:700;font-size:14px}
+  .fb-item .fstars{color:#F2B84B;font-size:13px}
+  .fb-item .fdate{font-size:11px;color:var(--muted)}
+  .fb-item .fmsg{font-size:14px;color:#3a4253;margin:4px 0 0;white-space:pre-wrap}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:14px}
+
+  .dash-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:8px}
+  .dash-head h2{margin:0;font-size:28px}
+  .bigstats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}
+  .bigstat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+  .bigstat .v{font-size:30px;font-weight:800;color:var(--blue-deep);line-height:1}
+  .bigstat .k{font-size:13px;color:var(--muted);margin-top:6px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px}
+  .panel h3{margin:0 0 16px;font-size:18px}
+  .prog-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .prog-item:last-child{border-bottom:0}
+  .prog-item .pi-name{flex:0 0 200px;font-weight:700;font-size:14px}
+  .prog-item .pi-name small{display:block;color:var(--muted);font-weight:500}
+  .prog-item .pi-bar{flex:1}
+  .prog-item .pi-pct{flex:0 0 44px;text-align:right;font-weight:800;color:var(--blue-deep);font-size:14px}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px}
+  .bdg{text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 8px;opacity:.42;filter:grayscale(1)}
+  .bdg.earned{opacity:1;filter:none;background:#FBF7EE;border-color:#EBD9AE}
+  .bdg .ic{font-size:30px}
+  .bdg .bn{font-size:13px;font-weight:800;margin-top:6px}
+  .bdg .bd{font-size:11px;color:var(--muted);margin-top:2px}
+  .namebox{display:flex;gap:10px;align-items:center}
+  .namebox input{max-width:220px}
+
+  .gl-search{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;font-size:15px;font-family:inherit;background:var(--card);margin-bottom:20px}
+  .gl-search:focus{outline:none;border-color:var(--blue-light)}
+  .gl-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+  .gl-item .gt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .gl-item .gko{font-size:17px;font-weight:800}
+  .gl-item .gen{font-size:14px;color:var(--blue-deep);font-weight:600}
+  .gl-item .gstd{margin-left:auto;font-size:11px;font-weight:800;color:#fff;background:var(--blue);padding:3px 10px;border-radius:999px}
+  .gl-item .gdef{margin:8px 0 0;font-size:14px;color:#3a4253}
+
+  #cert-print{background:#fff;border:2px solid var(--blue-deep);border-radius:18px;padding:46px 40px;text-align:center;position:relative;max-width:720px;margin:0 auto}
+  #cert-print:before{content:"";position:absolute;inset:10px;border:1px solid var(--blue-light);border-radius:12px;pointer-events:none}
+  .cert-org{font-size:13px;letter-spacing:3px;color:var(--blue-deep);font-weight:800}
+  .cert-mascot{width:78px;height:94px;margin:10px auto 4px;display:block}
+  .cert-title{font-size:30px;font-weight:800;letter-spacing:6px;margin:6px 0 4px}
+  .cert-sub{color:var(--muted);font-size:13px;margin-bottom:26px}
+  .cert-name{font-size:26px;font-weight:800;color:var(--blue-deep);border-bottom:2px solid var(--line);display:inline-block;padding:0 26px 6px;margin:6px 0}
+  .cert-body{font-size:15px;color:#3a4253;margin:20px auto;max-width:480px;line-height:1.9}
+  .cert-std{font-weight:800;color:var(--ink)}
+  .cert-foot{display:flex;justify-content:space-between;margin-top:34px;font-size:13px;color:var(--muted)}
+  .cert-foot b{color:var(--ink)}
+  .cert-toolbar{display:flex;gap:10px;justify-content:center;margin:0 0 20px}
+
+  #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;
+    padding:13px 22px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:120;box-shadow:var(--shadow)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:130;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+
+  footer.site{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+  footer.site a{color:var(--blue-deep);font-weight:600}
+
+  @media(max-width:860px){
+    .grid{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.toc{position:static}
+    .content{padding:26px 22px}.quiz-stage{flex-direction:column;align-items:center}
+    .mascot-box{position:static}.bubble:before,.bubble:after{display:none}
+    .bigstats{grid-template-columns:repeat(2,1fr)}.prog-item .pi-name{flex-basis:130px}
+    .nav .brand small{display:none}
+  }
+  @media print{
+    body *{visibility:hidden}
+    #cert-print,#cert-print *{visibility:visible}
+    #cert-print{position:absolute;left:0;top:0;width:100%;border:none;box-shadow:none}
+    .cert-toolbar,.crumb{display:none!important}
+  }
+
+  .content table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+  .content th,.content td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  .content th{background:#EFF3FA;color:var(--blue-deep);font-weight:700}
+  .content .flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:18px 0}
+  .content .flow .fstep{flex:1;min-width:118px;background:#F3F7FD;border:1px solid #D9E4F3;border-radius:12px;padding:12px;text-align:center;font-weight:700;color:var(--blue-deep);font-size:14px}
+  .content .flow .fstep small{display:block;color:var(--muted);font-weight:500;margin-top:2px}
+  .content .flow .farrow{display:grid;place-items:center;color:var(--blue);font-weight:800;font-size:18px}
+  .callout.case{background:#F1F7F3;border-left-color:var(--good)}
+
+
+  .muteBtn{cursor:pointer;font-size:16px;padding:6px 9px;border-radius:10px;color:var(--muted);user-select:none}
+  .muteBtn:hover{background:var(--bg)}
+  .crown{font-size:15px}
+  .goalstat .goalbar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:7px}
+  .goalstat .goalbar i{display:block;height:100%;background:linear-gradient(90deg,#F2B84B,#E0A93B);border-radius:99px;transition:width .4s}
+  .hearts{display:flex;gap:4px;margin-bottom:10px;font-size:16px}
+  .heart{transition:.2s}
+  .heart.lost{filter:grayscale(1);opacity:.3}
+  .combo{display:inline-block;background:#FFF1E0;color:#C9760E;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px}
+  .toc button.locked{opacity:.55;cursor:not-allowed}
+  .toc button.locked:hover{background:none}
+
+  .mascot-box #mascotSvg{display:inline-block;transform-origin:center bottom;animation:abIdle 3.2s ease-in-out infinite}
+  @keyframes abIdle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-1.5deg)}}
+  @keyframes abBounce{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-16px) scale(1.08)}45%{transform:translateY(0) scale(.96)}65%{transform:translateY(-7px) scale(1.03)}100%{transform:translateY(0) scale(1)}}
+  @keyframes abShake{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-8px) rotate(-7deg)}30%{transform:translateX(8px) rotate(7deg)}45%{transform:translateX(-6px) rotate(-5deg)}60%{transform:translateX(6px) rotate(5deg)}75%{transform:translateX(-3px) rotate(-2deg)}}
+  #mascotSvg.anim-correct{animation:abBounce .65s ease !important}
+  #mascotSvg.anim-wrong{animation:abShake .55s ease !important}
+  .result .mascot-result{display:inline-block;transform-origin:center bottom;animation:abBounce .7s ease}
+
+  .mascot-box svg{width:124px;height:auto}
+  .cellhp{font-size:12px;font-weight:800;color:var(--taupe);margin-top:4px}
+  .result .mascot-result{width:auto;height:auto}
+  .result .mascot-result svg{width:124px;height:auto}
+  .cancerpulse{transform-box:fill-box;transform-origin:center;animation:cancerSpread .6s ease}
+  @keyframes cancerSpread{0%{transform:scale(.5);opacity:.25}55%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+
+  .abcry-area{min-height:54px;display:flex;align-items:flex-end;justify-content:center;width:100%}
+  .abcry{max-width:160px;font-size:12.5px;font-weight:700;line-height:1.35;background:#fff;border:1.6px solid #D8E0EC;border-radius:16px;padding:8px 12px;position:relative;display:none;color:var(--ink);box-shadow:0 4px 12px rgba(56,72,110,.08);animation:abPop .25s ease}
+  .abcry.show{display:block}
+  .abcry:before{content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:#fff;border:1.6px solid #D8E0EC}
+  .abcry:after{content:"";position:absolute;bottom:-20px;left:41%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#fff;border:1.6px solid #D8E0EC}
+  .abcry.bad{color:#b05a3c}
+  .abcry.good{color:#1f7a52}
+  #mascotSvg{margin-top:4px}
+  @keyframes abPop{0%{transform:scale(.7) translateY(4px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="m-clover" viewBox="0 0 200 240">
+      <ellipse cx="100" cy="30" rx="13" ry="19" fill="none" stroke="#A9BCDE" stroke-width="11"/>
+      <circle cx="66" cy="94" r="52" fill="#8C9FC6"/>
+      <circle cx="134" cy="94" r="52" fill="#AFC1DC"/>
+      <circle cx="66" cy="162" r="52" fill="#A8BADC"/>
+      <circle cx="134" cy="162" r="52" fill="#A98C79"/>
+      <ellipse cx="54" cy="86" rx="17" ry="20" fill="#fff"/><circle cx="60" cy="91" r="11" fill="#1d2330"/>
+      <ellipse cx="82" cy="96" rx="15" ry="18" fill="#fff"/><circle cx="86" cy="101" r="10" fill="#1d2330"/>
+      <path d="M58 116 q9 9 17 1" fill="none" stroke="#1d2330" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="120" cy="86" rx="15" ry="18" fill="#fff"/><circle cx="124" cy="90" r="10" fill="#1d2330"/>
+      <ellipse cx="150" cy="92" rx="14" ry="17" fill="#fff"/><circle cx="152" cy="96" r="9" fill="#1d2330"/>
+      <ellipse cx="132" cy="116" rx="4.5" ry="6" fill="none" stroke="#1d2330" stroke-width="3.2"/>
+      <ellipse cx="54" cy="154" rx="15" ry="18" fill="#fff"/><circle cx="57" cy="158" r="10" fill="#1d2330"/>
+      <ellipse cx="82" cy="162" rx="14" ry="17" fill="#fff"/><circle cx="83" cy="166" r="9" fill="#1d2330"/>
+      <path d="M52 180 q5 7 11 1 q6 6 11 -1" fill="none" stroke="#1d2330" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="120" cy="156" rx="14" ry="17" fill="#fff"/><circle cx="118" cy="160" r="9" fill="#1d2330"/>
+      <ellipse cx="150" cy="160" rx="13" ry="16" fill="#fff"/><circle cx="149" cy="164" r="8" fill="#1d2330"/>
+      <path d="M132 182 l9 4 l-3 -10" fill="none" stroke="#1d2330" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="site">
+  <div class="wrap nav">
+    <div class="brand" onclick="showView('home')">
+      <svg class="logo" viewBox="0 0 200 240"><use href="#m-clover"/></svg>
+      <div><b>AIVIS <span>Regulatory Affairs Study</span></b><small>AI-DRIVEN PATHOLOGY · 규제 교육 플랫폼</small></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="navlink" id="nav-home" onclick="showView('home')">홈</div>
+    <div class="navlink" id="nav-dashboard" onclick="showView('dashboard')">대시보드</div>
+    <div class="navlink" id="nav-glossary" onclick="showView('glossary')">용어집</div>
+    <div class="muteBtn" id="muteBtn" title="효과음 켜기/끄기" onclick="toggleMute()">🔊</div>
+    <div class="pts" id="navPts">⭐ 0 P</div>
+  </div>
+</header>
+
+<main id="home">
+  <div class="wrap hero">
+    <svg class="mascot-hero" viewBox="0 0 200 240"><use href="#m-clover"/></svg>
+    <div class="badge">SaMD · 소프트웨어 의료기기 규제 교육</div>
+    <h1>표준 문서, 에이비와 함께 쉽게</h1>
+    <p>의료기기 소프트웨어(SaMD)에 필요한 핵심 국제 표준을 챕터별로 학습하고,
+       귀여운 에이비와 퀴즈를 풀고, 교육 소감을 함께 나눠보세요.</p>
+    <div class="myrow" id="heroStats"></div>
+    <div id="resumeWrap"></div>
+  </div>
+  <section class="wrap cats">
+    <div class="sec-title">교육 카테고리 · Standards</div>
+    <div class="grid" id="catGrid"></div>
+  </section>
+</main>
+
+<main id="detail" class="page wrap">
+  <div class="crumb"><b onclick="showView('home')">홈</b> &nbsp;›&nbsp; <span id="crumbStd"></span></div>
+  <div class="detail-head"><span class="tag" id="dTag"></span><h2 id="dTitle"></h2></div>
+  <p class="detail-sub" id="dSub"></p>
+  <div class="layout"><nav class="toc" id="toc"></nav><div id="pane"></div></div>
+</main>
+
+<main id="dashboard" class="page wrap">
+  <div class="dash-head">
+    <h2>📊 나의 학습 대시보드</h2>
+    <div class="namebox"><input id="nameInput" placeholder="이름을 입력하세요" maxlength="24" oninput="setName(this.value)"></div>
+  </div>
+  <div class="bigstats" id="bigStats"></div>
+  <div class="panel"><h3>표준별 진도</h3><div id="dashProg"></div></div>
+  <div class="panel"><h3>획득 배지</h3><div class="badges" id="dashBadges"></div></div>
+  <div style="text-align:center;margin-top:4px"><button class="btn ghost" onclick="resetAll()">🗑️ 학습 기록 초기화</button><div style="font-size:12px;color:var(--muted);margin-top:8px">진도·포인트·배지·수료증·소감을 모두 지우고 처음 상태로 되돌려요.</div></div>
+</main>
+
+<main id="glossary" class="page wrap">
+  <h2 style="margin:0 0 6px">📖 용어집 · Glossary</h2>
+  <p style="color:var(--muted);margin:0 0 20px">규제 표준의 핵심 용어를 한국어·영문으로 모았어요. 검색해서 빠르게 찾아보세요.</p>
+  <input class="gl-search" id="glSearch" placeholder="용어 검색 (예: 위험, CAPA, validation)" oninput="renderGlossary(this.value)">
+  <div id="glList"></div>
+</main>
+
+<main id="certificate" class="page wrap">
+  <div class="crumb"><b onclick="showView('dashboard')">대시보드</b> &nbsp;›&nbsp; 수료증</div>
+  <div class="cert-toolbar">
+    <input class="gl-search" style="max-width:280px;margin:0" id="certName" placeholder="수료증에 표시할 이름" oninput="updateCertName(this.value)">
+    <button class="btn primary" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+  </div>
+  <div id="cert-print"></div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    AIVIS Regulatory Affairs Study · AI-Driven Pathology<br>
+    <a href="https://www.aivis.kr" target="_blank">www.aivis.kr</a> · 교육용 자료이며 공식 표준 원문을 대체하지 않습니다.
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* ===================== DATA ===================== */
+const STANDARDS = [
+  {
+    id:"iso13485", code:"ISO 13485:2016", color:"#5E7AAE",
+    title:"의료기기 품질경영시스템", en:"Medical devices — Quality management systems",
+    sub:"AIVIS 제품군의 품질경영시스템과 인허가 문서를 ISO 14971·IEC 62304와 연결해 이해하는 과정입니다.",
+    chapters:[
+      {t:"ISO 13485란?", en:"What is ISO 13485", body:`
+        <p><b>ISO 13485</b>는 의료기기 <span class="term">품질경영시스템(QMS)</span>에 대한 국제표준입니다. 제품이 일관되게 규제·고객 요구사항을 만족하도록 조직의 프로세스를 관리합니다.</p>
+        <div class="callout"><b>핵심 메시지</b>ISO 13485는 "좋은 문서를 많이 만드는 표준"이 아니라, 의료기기를 안전하고 일관되게 개발·제조·유지하기 위한 프로세스 표준입니다.</div>
+        <table>
+          <tr><th>영역</th><th>의미</th><th>AIVIS 예시</th></tr>
+          <tr><td>품질경영시스템</td><td>절차·책임·자원·기록 관리</td><td>SOP, 양식, 교육기록, 내부심사</td></tr>
+          <tr><td>경영책임</td><td>품질방침, 책임·권한, 경영검토</td><td>품질목표, 품질회의, 자원 배정</td></tr>
+          <tr><td>자원관리</td><td>인원 역량·인프라·작업환경</td><td>교육훈련, 개발환경, 검증환경</td></tr>
+          <tr><td>제품실현</td><td>설계개발·구매·생산·서비스</td><td>Qanti 개발, 검증, 릴리즈</td></tr>
+          <tr><td>측정·분석·개선</td><td>불만·부적합·CAPA·데이터 분석</td><td>고객 이슈, 결함, 시정조치</td></tr>
+        </table>
+        <div class="callout tip"><b>에이비 한마디 🍀</b>ISO 13485는 모든 인허가 문서의 뼈대예요. 위험관리·소프트웨어·사용적합성 문서는 QMS 안에서 관리됩니다.</div>`},
+      {t:"QMS와 인허가 문서의 연결", en:"QMS & Regulatory Documents", body:`
+        <p>인허가 문서는 개별 파일처럼 보이지만, 실제로는 ISO 13485의 설계개발 관리와 문서관리 체계 안에서 생성·검토·승인·변경됩니다.</p>
+        <table>
+          <tr><th>문서/파일</th><th>관련 표준</th><th>ISO 13485 관점</th></tr>
+          <tr><td>Design &amp; Development File (DHF)</td><td>ISO 13485</td><td>설계 입력·출력·검토·검증·유효성확인 기록</td></tr>
+          <tr><td>Risk Management File</td><td>ISO 14971</td><td>위험관리 산출물이 설계개발과 연결되어 관리됨</td></tr>
+          <tr><td>Software Documentation</td><td>IEC 62304</td><td>SW 개발·유지보수 산출물이 설계개발 산출물로 관리됨</td></tr>
+          <tr><td>Usability Engineering File</td><td>IEC 62366-1</td><td>사용 관련 위험과 UI 검증 관리</td></tr>
+          <tr><td>V&amp;V Reports</td><td>ISO 13485 외</td><td>설계출력이 입력 요구를 만족하는지 증거 제공</td></tr>
+          <tr><td>Change Control Records</td><td>ISO 13485</td><td>변경 영향분석·검토·승인·검증 기록</td></tr>
+        </table>
+        <div class="callout tip"><b>심사 관점</b>심사관은 문서가 "존재하는지"보다 "서로 논리적으로 연결되는지"를 봅니다. 예: Risk Control이 SRS·설계·테스트 케이스에 반영되었는가?</div>`},
+      {t:"설계개발 관리 (Design Control)", en:"Design Control", body:`
+        <p>제품실현의 핵심은 설계개발 관리입니다. 의료기기 소프트웨어 회사에서는 이 부분이 인허가 문서의 중심축입니다.</p>
+        <div class="flow">
+          <div class="fstep">Design Input</div><div class="farrow">→</div>
+          <div class="fstep">Design Output</div><div class="farrow">→</div>
+          <div class="fstep">Design Review</div><div class="farrow">→</div>
+          <div class="fstep">Verification</div><div class="farrow">→</div>
+          <div class="fstep">Validation</div><div class="farrow">→</div>
+          <div class="fstep">Transfer</div>
+        </div>
+        <table>
+          <tr><th>단계</th><th>의미</th><th>연계 문서</th></tr>
+          <tr><td>Design Input</td><td>제품이 만족해야 할 요구사항</td><td>URS, SRS, 규제 요구사항</td></tr>
+          <tr><td>Design Output</td><td>입력을 만족하기 위한 설계 결과</td><td>Architecture, Detailed Design</td></tr>
+          <tr><td>Design Review</td><td>단계별 적절성 검토</td><td>Review Minutes, Action Items</td></tr>
+          <tr><td>Verification</td><td>설계출력이 입력을 만족하는지 확인</td><td>V&amp;V Protocol/Report</td></tr>
+          <tr><td>Validation</td><td>사용 목적·사용자 요구 만족 확인</td><td>Validation Report, Clinical Evaluation</td></tr>
+          <tr><td>Design Transfer</td><td>출시·배포 가능한 상태로 전환</td><td>Release Note, Deployment SOP</td></tr>
+        </table>
+        <div class="callout"><b>신입 핵심</b>Verification은 "요구사항대로 만들었는가?", Validation은 "사용 목적에 맞는가?"에 가깝습니다.</div>`},
+      {t:"ISO 14971·IEC 62304와의 연결", en:"Linking Risk & Software", body:`
+        <p>ISO 13485는 QMS의 큰 틀입니다. ISO 14971(위험관리)과 IEC 62304(소프트웨어 생명주기)가 전문 영역을 구체화합니다.</p>
+        <div class="keyrow"><div class="keychip"><b>ISO 14971 연결</b> 위험분석 결과 → 설계입력·출력·검증·라벨링</div><div class="keychip"><b>IEC 62304 연결</b> SW 요구·설계·테스트·릴리즈 → 설계개발 산출물</div></div>
+        <h4>문서 간 추적 예시</h4>
+        <table>
+          <tr><th>위험관리 항목</th><th>설계개발 반영</th><th>SW 문서</th><th>검증 증거</th></tr>
+          <tr><td>잘못된 HER2 score 표시 위험</td><td>결과 표시 요구사항·UI 설계</td><td>SRS, UI Design, Test Case</td><td>표시 정확성·회귀 테스트</td></tr>
+          <tr><td>저품질 이미지 분석 위험</td><td>이미지 품질 확인 기능·경고</td><td>Input Validation Req.</td><td>기준 미달 이미지 처리 테스트</td></tr>
+          <tr><td>결과 과신 위험</td><td>주의문구·사용설명서·결과 설명</td><td>UI Requirement, Labeling</td><td>사용적합성 평가, 라벨링 검토</td></tr>
+        </table>
+        <div class="callout"><b>문제 사례</b>RMF에는 "UI 경고문구로 위험 통제"라고 되어 있는데, SRS·UI 설계서·검증 보고서에서 해당 경고문구를 찾을 수 없다면 <b>추적성 결함</b>입니다.</div>`},
+      {t:"문서관리와 기록관리", en:"Documents & Records", body:`
+        <p>ISO 13485에서 <b>문서</b>와 <b>기록</b>은 다릅니다. 문서는 업무를 어떻게 할지 정하고, 기록은 실제로 수행했다는 증거입니다.</p>
+        <table>
+          <tr><th>구분</th><th>의미</th><th>예시</th><th>관리 포인트</th></tr>
+          <tr><td>문서(Document)</td><td>업무 기준 또는 방법</td><td>SOP, Plan, Protocol, Template</td><td>작성·검토·승인·개정관리</td></tr>
+          <tr><td>기록(Record)</td><td>업무 수행 결과의 증거</td><td>Minutes, Test Report, Training Record</td><td>식별·보관·검색·무결성</td></tr>
+        </table>
+        <h4>문서관리 기본 원칙</h4>
+        <ul><li>최신 승인본을 사용해야 합니다.</li><li>개정 이력과 변경 사유가 추적되어야 합니다.</li><li>폐기본·구버전 문서의 오사용을 방지해야 합니다.</li><li>기록은 사후 조작되지 않도록 무결성이 보장되어야 합니다.</li></ul>
+        <div class="callout"><b>실무 예시</b>테스트 프로토콜은 <b>문서</b>이고, 테스트 수행 후 결과가 들어간 테스트 리포트는 <b>기록</b>입니다.</div>`},
+      {t:"변경관리 · CAPA · PMS", en:"Change · CAPA · PMS", body:`
+        <p>출시 후 이슈는 ISO 13485의 측정·분석·개선 프로세스로 관리됩니다. 단순 수정이 아니라 영향분석과 재검증이 필요할 수 있습니다.</p>
+        <h4>변경관리 흐름</h4>
+        <div class="flow">
+          <div class="fstep">변경 요청</div><div class="farrow">→</div>
+          <div class="fstep">영향분석</div><div class="farrow">→</div>
+          <div class="fstep">검토·승인</div><div class="farrow">→</div>
+          <div class="fstep">구현</div><div class="farrow">→</div>
+          <div class="fstep">검증</div><div class="farrow">→</div>
+          <div class="fstep">릴리즈</div>
+        </div>
+        <table>
+          <tr><th>상황</th><th>확인할 QMS 프로세스</th><th>연계 문서</th></tr>
+          <tr><td>알고리즘 업데이트</td><td>설계변경·위험관리·SW 유지보수</td><td>Change Request, RMF, SRS, Test Report</td></tr>
+          <tr><td>고객 불만 접수</td><td>Complaint Handling, Problem Resolution</td><td>Complaint Record, Investigation Report</td></tr>
+          <tr><td>반복 결함 발생</td><td>CAPA</td><td>CAPA Report, Root Cause Analysis</td></tr>
+          <tr><td>현장 데이터로 위험 증가</td><td>PMS, Risk Management Update</td><td>PMS Report, RMF Update</td></tr>
+          <tr><td>SOUP 취약점 발견</td><td>SW Maintenance, Cybersecurity, Change Control</td><td>SBOM, Vulnerability Assessment</td></tr>
+        </table>
+        <div class="callout tip"><b>CAPA 판단 포인트</b>모든 결함이 CAPA는 아닙니다. 그러나 반복성·시스템적 원인·안전성·규제 영향이 있으면 CAPA 검토가 필요합니다.</div>
+        <div class="callout"><b>오늘 꼭 기억할 6가지 ✅</b>① ISO 13485는 의료기기 QMS의 기본 틀 · ② 인허가 문서는 QMS 절차 안에서 생성·검토·승인 · ③ 설계개발 산출물은 요구사항부터 검증까지 추적 · ④ ISO 14971 위험통제는 설계·테스트에 반영 · ⑤ IEC 62304 SW 산출물은 Design Control의 일부 · ⑥ 변경·불만·CAPA·PMS는 출시 후 품질개선 체계로 연결</div>`}
+    ],
+    quiz:[
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · Qanti Breast HER2 프로젝트에서 RMF가 작성되었고, 위험통제 일부가 UI 경고문구와 SW 입력검증 기능으로 정의되었다.</span>ISO 13485 관점에서 Risk Management File의 위치를 가장 정확히 설명한 것은?`,opts:["RMF는 ISO 14971 문서이므로 ISO 13485 설계개발 문서와 별개로 관리해도 된다","RMF는 출시 후 고객 불만이 있을 때만 업데이트하면 된다","RMF는 설계개발 산출물과 연결되어야 하며, 위험통제가 요구사항·설계·검증에 반영되어야 한다","RMF는 RA 부서 내부 참고자료이므로 개발팀 검토는 필요 없다"],a:2,exp:"RMF는 ISO 14971 산출물이지만 ISO 13485 QMS 안에서 설계개발·변경관리·검증과 연결되어야 합니다."},
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · SW 요구사항에 '결과 화면은 HER2 score·분석 시간·슬라이드 ID를 표시해야 한다'고 정의되어 있다.</span>다음 중 Design Verification에 가장 가까운 활동은?`,opts:["제품이 시장에서 잘 판매되는지 확인한다","테스트로 결과 화면이 요구사항에 정의된 항목을 정확히 표시하는지 확인한다","사용자가 제품 디자인을 선호하는지 조사한다","경영진이 품질방침을 승인한다"],a:1,exp:"Verification은 설계출력이 설계입력 요구사항을 만족하는지 확인하는 활동입니다."},
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · Qanti 제품이 의도된 사용자와 실제 사용 시나리오에서 Intended Use를 충족하는지 확인하려고 한다.</span>다음 중 Design Validation에 더 가까운 것은?`,opts:["코드 정적분석 수행","단위 테스트 수행","요구사항 문서 개정번호 확인","의도된 사용환경·사용자 시나리오에서 제품이 사용 목적을 충족하는지 평가"],a:3,exp:"Validation은 최종 제품이 사용 목적과 사용자 요구를 만족하는지 확인하는 활동입니다."},
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · 개발자가 오래전에 다운로드한 테스트 프로토콜 양식을 사용해 검증을 수행했다.</span>문서관리 관점에서 가장 부적절한 상황은?`,opts:["승인된 최신 양식인지 확인하지 않고 사용했다","테스트 수행 후 결과와 판정 기준을 기록했다","검토자와 승인자가 기록에 남아 있다","테스트 리포트가 제품 버전과 연결되어 있다"],a:0,exp:"문서관리는 최신 승인본 사용과 구버전 오사용 방지가 핵심입니다."},
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · SW 요구사항명세서·아키텍처 설계서·SW 테스트 리포트가 작성되었다.</span>IEC 62304 산출물과 ISO 13485 설계개발 산출물의 관계로 가장 적절한 것은?`,opts:["IEC 62304 산출물은 개발팀 내부자료라 QMS 문서로 볼 수 없다","IEC 62304 산출물은 ISO 13485 인증과 무관하다","IEC 62304 산출물은 의료기기 SW의 설계개발 산출물로 QMS 안에서 관리된다","IEC 62304 산출물은 출시 후 폐기해야 한다"],a:2,exp:"소프트웨어 산출물은 ISO 13485의 설계개발 관리 체계 안에서 관리됩니다."},
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · Risk Control로 '저품질 이미지 업로드 시 경고 메시지 표시'가 정의되었다.</span>이때 가장 필요한 추적성 조합은?`,opts:["RMF만 업데이트하면 충분하다","RMF → SRS/UI 설계 → 테스트 케이스/리포트까지 연결되어야 한다","사용자 교육자료만 업데이트하면 된다","경영검토 회의록만 있으면 충분하다"],a:1,exp:"위험통제는 요구사항·설계·구현·검증 증거까지 추적되어야 합니다."},
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · 고객이 특정 조건에서 분석 결과가 비정상적으로 표시된다고 보고했다.</span>가장 적절한 초기 접근은?`,opts:["즉시 모든 제품을 폐기한다","개발자가 비공식적으로 수정하고 기록하지 않는다","마케팅팀에서 사용법만 다시 안내한다","불만 처리 절차에 따라 기록하고 조사·위험/규제 영향을 평가한다"],a:3,exp:"고객 불만은 Complaint Handling 절차로 기록·조사·평가되며 필요 시 CAPA·변경관리로 연결됩니다."},
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · 동일한 분석 오류가 서로 다른 고객 사이트에서 반복적으로 보고되었다.</span>CAPA 검토 필요성이 가장 높은 판단은?`,opts:["반복 결함이며 시스템적 원인 가능성이 있어 CAPA 검토가 필요하다","한 번 수정하면 되므로 기록이 필요 없다","고객이 사용법을 몰라서 생긴 일이므로 무조건 종결한다","CAPA는 제조공정에만 적용되므로 SW에는 적용되지 않는다"],a:0,exp:"반복성·시스템적 원인·안전성 영향 가능성이 있으면 CAPA 검토가 필요합니다."},
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · 개발팀은 알고리즘을 개선하고 정확도 테스트도 했지만, 위험관리 영향·SRS 변경 여부·라벨링 영향은 검토하지 않았다.</span>가장 부족한 검토는?`,opts:["정확도 테스트를 수행했다는 점","개발팀이 변경을 구현했다는 점","변경 영향분석이 SW·위험관리·인허가 문서까지 확장되지 않았다는 점","버전명이 바뀌었다는 점"],a:2,exp:"알고리즘 변경은 SW 산출물뿐 아니라 RMF·성능평가·라벨링·인허가 영향까지 검토해야 합니다."},
+      {q:`<span style="display:block;font-weight:500;color:#6B7385;font-size:14px;margin-bottom:8px">상황 · 심사관이 'HER2 score 오류 위험이 어떻게 통제되었는지' 확인하려고 한다.</span>심사 대응 관점에서 가장 강한 증거는?`,opts:["RMF에 위험통제가 한 줄로 적혀 있는 상태","개발자가 구두로 설명하는 상태","테스트 리포트만 있고 요구사항·위험분석과 연결되지 않은 상태","RMF·SRS·설계서·테스트 케이스·테스트 리포트·변경기록이 동일 위험통제 항목으로 추적되는 상태"],a:3,exp:"심사 대응에서는 문서 간 추적 가능한 증거 패키지가 가장 강합니다."}
+    ]
+  },
+  {
+    id:"iso14971", code:"ISO 14971:2019", color:"#7E97C4",
+    title:"의료기기 위험관리", en:"Application of risk management to medical devices",
+    sub:"AIVIS Qanti 제품군에 적용되는 의료기기 위험관리. 위해를 식별·평가·통제하고 잔여 위험을 관리하는 과정을 Chapter 4·5 중심으로 학습합니다.",
+    chapters:[
+      {t:"위험관리 개요와 용어", en:"Overview & Why", body:`
+        <p>의료기기 소프트웨어의 오류는 단순한 불편이 아니라 <b>환자의 진단·치료 결정</b>에 영향을 줄 수 있습니다. 그래서 위험을 사전에 체계적으로 관리해야 합니다.</p>
+        <div class="flow">
+          <div class="fstep">AI 분석 오류</div><div class="farrow">→</div>
+          <div class="fstep">병리의 판독 영향</div><div class="farrow">→</div>
+          <div class="fstep">진단 결과 영향</div><div class="farrow">→</div>
+          <div class="fstep">환자 치료 영향</div>
+        </div>
+        <p><b>ISO 14971</b>은 의료기기의 <span class="term">위험관리(Risk management)</span>를 위한 국제표준입니다. 위험을 <span class="term">허용 가능한 수준(acceptable level)</span>까지 낮추고, 잔여 위험과 의료적 편익을 형량하는 것이 목표입니다.</p>
+        <h4>핵심 용어</h4>
+        <div class="keyrow"><div class="keychip"><b>Harm</b> 위해 — 건강·재산·환경의 피해</div><div class="keychip"><b>Hazard</b> 위해요인 — 위해의 잠재적 원천</div><div class="keychip"><b>Risk</b> 위험 — 발생확률 × 심각도</div></div>
+        <div class="callout"><b>위험(Risk)의 정의</b>위험은 <span class="term">위해의 발생 확률(probability)</span>과 <span class="term">심각도(severity)</span>의 조합으로 정의됩니다.</div>
+        <div class="callout tip"><b>에이비 한마디 🍀</b>실제 피해가 발생하지 않았더라도, 위험원(Hazard)이 존재했다면 위험관리 대상이 될 수 있어요.</div>`},
+      {t:"ISO 14971 전체 구조", en:"Structure & Lifecycle", body:`
+        <p>ISO 14971은 제품 개발 전 단계부터 출시 후 활동까지 연결되는 <b>수명주기 기반 프로세스</b>입니다. "Risk Matrix 한 장"이 아니라 전 과정에 걸친 체계입니다.</p>
+        <table>
+          <tr><th>조항</th><th>주요 내용</th><th>신입 관점 핵심</th></tr>
+          <tr><td>4</td><td>Risk Management System</td><td>위험관리를 수행할 조직·책임·계획·파일 구조</td></tr>
+          <tr><td>5</td><td>Risk Analysis</td><td>위험원, 사건 순서, 위해상황, 위해 식별</td></tr>
+          <tr><td>6</td><td>Risk Evaluation</td><td>추정된 위험이 허용 가능한지 판단</td></tr>
+          <tr><td>7</td><td>Risk Control</td><td>위험을 줄이기 위한 통제수단 적용</td></tr>
+          <tr><td>8~10</td><td>Residual Risk · Review · Post-Production</td><td>잔여위험 검토 및 출시 후 정보 반영</td></tr>
+        </table>
+        <div class="callout tip"><b>주의</b>ISO 14971은 "Risk Matrix 작성법"만을 의미하지 않습니다. 제품 수명주기 전반에서 위험을 추적하고 통제하는 체계입니다.</div>`},
+      {t:"Chapter 4 — 위험관리 시스템", en:"Clause 4 — Risk Management System", body:`
+        <p>Chapter 4는 위험분석을 하기 전에, 회사가 <b>어떤 체계로 위험관리를 수행할지</b> 정하는 부분입니다.</p>
+        <h4>4.1 경영 책임 (Management Responsibility)</h4>
+        <p>위험관리는 특정 개인·부서의 단독 업무가 아닙니다. 경영진은 위험관리 정책, 책임, 권한, 필요한 자원을 보장해야 합니다.</p>
+        <h4>4.2 인력 역량 (Personnel Competency)</h4>
+        <p>위험분석에는 제품, 임상적 사용, 소프트웨어, 규제 요구사항을 이해하는 인력이 참여해야 합니다. 교육·경험·전문성이 중요합니다.</p>
+        <h4>4.3 위험관리 계획 (Risk Management Plan)</h4>
+        <p>프로젝트 시작 시점에 "이 제품의 위험관리를 어떻게 수행할 것인가"를 정의하는 계획서입니다.</p>
+        <table>
+          <tr><th>포함 항목</th><th>설명</th></tr>
+          <tr><td>제품 범위</td><td>적용 제품, 버전, 사용 목적(Intended Use)</td></tr>
+          <tr><td>역할과 책임</td><td>부서별 위험관리 역할</td></tr>
+          <tr><td>위험 허용 기준</td><td>Risk Acceptability Criteria (사전 정의)</td></tr>
+          <tr><td>검증 방법</td><td>Risk Control의 효과 확인 방법</td></tr>
+          <tr><td>검토 시점</td><td>개발 단계별 Review 및 최종 Review</td></tr>
+        </table>
+        <h4>4.4 위험관리 파일 (Risk Management File)</h4>
+        <p>위험관리 관련 문서와 기록의 집합입니다. 반드시 하나의 파일일 필요는 없으며, <b>추적 가능</b>해야 합니다.</p>
+        <div class="callout"><b>반드시 기억</b>위험관리 계획(Plan) = 계획서 · 위험관리 파일(File) = 위험관리 기록 전체를 추적할 수 있는 문서 집합</div>
+        <h4>AIVIS 부서별 역할 예시</h4>
+        <table>
+          <tr><th>부서</th><th>주요 역할</th></tr>
+          <tr><td>제품기획</td><td>Intended Use, 사용자 요구, 사용 시나리오 검토</td></tr>
+          <tr><td>개발</td><td>소프트웨어 Hazard, 알고리즘 오류 가능성 분석</td></tr>
+          <tr><td>QA</td><td>위험관리 절차 운영, 기록 관리, 프로세스 적합성 검토</td></tr>
+          <tr><td>RA</td><td>규제 요구사항 및 심사 대응 관점 검토</td></tr>
+          <tr><td>임상/병리 전문가</td><td>임상적 위해, 진단 영향, 사용자 해석 위험 검토</td></tr>
+        </table>`},
+      {t:"Chapter 5 — 위험 분석", en:"Clause 5 — Risk Analysis", body:`
+        <p>Chapter 5는 제품에서 발생 가능한 위험을 식별하고 분석하는 핵심 단계입니다. 기본 흐름을 먼저 익혀두세요.</p>
+        <div class="flow">
+          <div class="fstep">Hazard<small>위험원</small></div><div class="farrow">→</div>
+          <div class="fstep">Sequence of Events<small>사건의 연쇄</small></div><div class="farrow">→</div>
+          <div class="fstep">Hazardous Situation<small>위해상황</small></div><div class="farrow">→</div>
+          <div class="fstep">Harm<small>위해</small></div>
+        </div>
+        <table>
+          <tr><th>용어</th><th>의미</th><th>Qanti 예시</th></tr>
+          <tr><td>Hazard</td><td>위해의 잠재적 원인</td><td>알고리즘 계산 오류, UI 표시 오류, 저품질 이미지</td></tr>
+          <tr><td>Sequence of Events</td><td>Hazard가 위해상황으로 이어지는 흐름</td><td>오류 결과 생성 → 사용자 확인 → 진단 참고</td></tr>
+          <tr><td>Hazardous Situation</td><td>사람·환자가 위험에 노출된 상태</td><td>잘못된 결과가 실제 진단 의사결정에 사용됨</td></tr>
+          <tr><td>Harm</td><td>실제 피해 또는 건강상 손상</td><td>오진, 치료 지연, 부적절한 치료 결정</td></tr>
+        </table>
+        <h4>위험 추정 (Risk Estimation)</h4>
+        <p>위해의 <span class="term">심각도(Severity)</span>와 <span class="term">발생 가능성(Probability)</span>을 고려하여 위험 수준을 추정합니다.</p>
+        <div class="keyrow"><div class="keychip"><b>Severity</b> 피해가 얼마나 심각한가</div><div class="keychip"><b>Probability</b> 발생 가능성은 어느 정도인가</div><div class="keychip"><b>Risk</b> 둘을 조합해 판단</div></div>
+        <h4>예측 가능한 오사용 (Reasonably Foreseeable Misuse)</h4>
+        <p>정상 사용뿐 아니라 합리적으로 예측 가능한 오사용도 위험분석 대상입니다.</p>
+        <ul><li>사용자가 잘못된 슬라이드를 업로드하는 경우</li><li>권장되지 않은 이미지 품질·스캐너 조건을 사용하는 경우</li><li>결과 화면의 의미를 잘못 해석하는 경우</li><li>연구용 결과를 임상 판단에 부적절하게 활용하는 경우</li></ul>`},
+      {t:"위험 통제와 잔여 위험", en:"Risk Control & Residual Risk", body:`
+        <p><span class="term">위험 통제(Risk control)</span>는 정해진 우선순위(priority order)에 따라 적용합니다.</p>
+        <ol><li><b>본질적 안전 설계</b> (inherently safe design) — 설계로 위험 제거</li>
+        <li><b>보호 수단</b> (protective measures) — 기기 또는 공정의 방호</li>
+        <li><b>안전 정보</b> (information for safety) — 경고, 라벨, 교육 등</li></ol>
+        <p>통제 후 남는 위험이 <span class="term">잔여 위험(Residual risk)</span>입니다. 개별 잔여 위험과 <span class="term">전체 잔여 위험(overall residual risk)</span>을 평가하고, 의료적 편익과 형량(benefit-risk analysis)해야 합니다.</p>
+        <div class="callout"><b>우선순위가 중요</b>"경고 문구 추가"하는 안전 정보는 가장 마지막 수단입니다. 가능한 한 설계로 위험을 제거하는 것이 우선입니다.</div>
+        <h4>생산 및 생산 후 활동</h4>
+        <p>위험관리는 출시로 끝나지 않습니다. 실사용 데이터·불만·부작용·유사 기기 정보를 수집해 위험이 더 이상 수용 불가능해졌는지 재평가하고, 필요 시 위험관리 파일을 갱신합니다.</p>
+        <div class="callout tip"><b>2019 개정 포인트</b>ISO 14971:2019는 편익-위험(benefit-risk) 개념과 생산 후 정보의 체계적 수집·환류를 강화했습니다.</div>`},
+      {t:"Qanti 제품 적용 사례", en:"Qanti Case Studies", body:`
+        <p>아래는 신입 교육용으로 단순화한 사례입니다. 실제 위험관리 파일에는 제품별 상세 분석과 근거가 필요합니다.</p>
+        <div class="callout case"><b>사례 1. Qanti Breast HER2</b>Hazard: HER2 Score 계산 오류 · Sequence: 알고리즘 오류 → 결과 표시 → 병리의가 참고 · Hazardous Situation: 잘못된 HER2 결과가 진단 과정에 사용됨 · Harm: 부적절한 치료 결정 가능성</div>
+        <div class="callout case"><b>사례 2. Qanti IHC</b>Hazard: 저품질 WSI 또는 부적절한 ROI · Sequence: 이미지 품질 문제 → 결과 왜곡 → 사용자가 결과 신뢰 · Hazardous Situation: 부정확한 정량분석 결과가 해석에 사용됨 · Harm: 진단 보조 정보의 신뢰도 저하</div>
+        <div class="callout case"><b>사례 3. Qanti Discovery</b>Hazard: 연구용 결과의 용도 오해 · Sequence: 연구용 결과를 임상 의사결정에 활용 · Hazardous Situation: Intended Use를 벗어난 사용 · Harm: 부적절한 판단 또는 잘못된 연구 결론</div>
+        <div class="callout tip"><b>오늘 꼭 기억할 5가지 ✅</b>① ISO 14971은 위험관리 프로세스다 · ② 위험관리 계획은 프로젝트 시작 전에 수립한다 · ③ 위험관리 파일은 문서 집합이다 · ④ Hazard → Hazardous Situation → Harm 순서를 이해한다 · ⑤ 예측 가능한 오사용도 위험분석 대상이다 (그리고 위험관리는 전사적 책임!)</div>`}
+    ],
+    quiz:[
+      {q:"ISO 14971의 주요 목적은 무엇인가?",opts:["제품 판매 확대","의료기기 위험관리","마케팅 전략 수립","원가 절감"],a:1,exp:"ISO 14971은 의료기기의 위험을 식별·평가·통제하기 위한 표준입니다."},
+      {q:"위험관리는 언제 수행되는가?",opts:["인증 심사 직전","출시 직전","제품 수명주기 전체","고객 불만 발생 후"],a:2,exp:"위험관리는 개발부터 출시 후 활동까지 전 수명주기에 적용됩니다."},
+      {q:"Risk Management Plan의 설명으로 가장 적절한 것은?",opts:["위험관리 수행 방법을 정한 계획서","시험성적서","고객 불만 보고서","마케팅 승인 문서"],a:0,exp:"Risk Management Plan은 위험관리 범위·책임·기준·검토 방법 등을 정의합니다."},
+      {q:"Risk Management File에 대한 설명으로 맞는 것은?",opts:["항상 하나의 PDF 파일이어야 한다","개발팀만 보관한다","위험관리 관련 문서와 기록의 집합이다","출시 후 삭제해도 된다"],a:2,exp:"Risk Management File은 위험관리 활동의 결과·근거를 추적할 수 있는 문서 집합입니다."},
+      {q:"다음 중 Hazard에 가장 가까운 것은?",opts:["부적절한 치료 결정","알고리즘 계산 오류","환자 손상","치료 지연"],a:1,exp:"Hazard는 위해를 유발할 수 있는 잠재적 원인입니다."},
+      {q:"다음 중 Harm에 해당하는 것은?",opts:["UI 색상 오류","소프트웨어 버그","저품질 이미지","오진 또는 부적절한 치료"],a:3,exp:"Harm은 실제 피해 또는 건강상 손상입니다."},
+      {q:"위험 분석의 올바른 흐름은 무엇인가?",opts:["Hazard → Sequence of Events → Hazardous Situation → Harm","Harm → Hazard → Risk Control","Risk Control → Hazard → Harm","Hazardous Situation → Hazard → Harm"],a:0,exp:"Chapter 5의 기본 흐름은 위험원 → 사건의 연쇄 → 위해상황 → 위해입니다."},
+      {q:"Reasonably Foreseeable Misuse(예측 가능한 오사용)의 예시는?",opts:["사용설명서대로 정상 사용","제품 검증 완료","잘못된 슬라이드 업로드","위험관리 계획 승인"],a:2,exp:"합리적으로 예측 가능한 오사용도 위험분석에 포함해야 합니다."},
+      {q:"Risk Estimation에서 주로 고려하는 두 요소는?",opts:["가격과 판매량","Severity와 Probability","디자인과 색상","시장성과 경쟁사"],a:1,exp:"위험 추정은 위해의 심각도와 발생 가능성을 기반으로 합니다."},
+      {q:"AIVIS에서 위험관리에 참여해야 하는 조직 범위로 가장 적절한 것은?",opts:["QA만","RA만","개발팀만","제품기획·개발·QA·RA·임상 등 관련 부서"],a:3,exp:"위험관리는 전사적 활동이며 관련 전문성이 함께 반영되어야 합니다."}
+    ]
+  },
+  {
+    id:"iec62304", code:"IEC 62304:2006+A1:2015", color:"#6E86B8",
+    title:"의료기기 소프트웨어 생명주기", en:"Medical device software — Software life cycle processes",
+    sub:"AIVIS Qanti 제품군의 소프트웨어 개발·유지보수·변경관리·SOUP 관리에 적용되는 IEC 62304를 안전등급과 함께 학습합니다.",
+    chapters:[
+      {t:"IEC 62304란?", en:"What is IEC 62304", body:`
+        <p><b>IEC 62304</b>는 의료기기 소프트웨어의 개발과 유지보수를 위한 <span class="term">생명주기 프로세스(software life cycle processes)</span> 표준입니다.</p>
+        <div class="callout"><b>핵심 메시지</b>IEC 62304는 "소프트웨어를 어떻게 안전하게 개발하고 유지할 것인가"를 정의합니다. 단순 코딩 규칙을 보는 표준이 아닙니다.</div>
+        <table>
+          <tr><th>구분</th><th>설명</th><th>AIVIS 예시</th></tr>
+          <tr><td>Software Development</td><td>요구사항, 설계, 구현, 검증, 릴리즈</td><td>Qanti 분석 알고리즘 및 UI 개발</td></tr>
+          <tr><td>Software Maintenance</td><td>출시 후 변경, 버그 수정, 패치 관리</td><td>모델 업데이트, UI 개선, 결함 수정</td></tr>
+          <tr><td>Risk Management 연계</td><td>소프트웨어 위험을 ISO 14971과 연결</td><td>오류 결과가 진단에 미치는 영향 분석</td></tr>
+          <tr><td>Problem Resolution</td><td>문제 식별, 평가, 수정, 검증</td><td>고객 이슈, 내부 결함, CAPA 연계</td></tr>
+        </table>
+        <div class="callout tip"><b>에이비 한마디 🍀</b>IEC 62304는 요구사항부터 유지보수까지 전체 생명주기를 봐요. QMS(ISO 13485)·위험관리(ISO 14971)·사용적합성(IEC 62366-1)과 맞물려 동작합니다.</div>`},
+      {t:"소프트웨어 안전등급 A·B·C", en:"Safety Classification A/B/C", body:`
+        <p>소프트웨어 안전등급은 소프트웨어 실패가 환자·사용자에게 미칠 수 있는 <b>위해의 가능성과 심각도</b>에 따라 결정됩니다.</p>
+        <table>
+          <tr><th>등급</th><th>의미</th><th>신입 관점 해석</th></tr>
+          <tr><td>Class A</td><td>소프트웨어 실패가 위해를 초래하지 않음</td><td>실패해도 안전 관련 영향이 없음</td></tr>
+          <tr><td>Class B</td><td>실패가 심각하지 않은 위해를 초래할 수 있음</td><td>위해 가능성은 있으나 중대하지 않음</td></tr>
+          <tr><td>Class C</td><td>실패가 사망 또는 중대한 상해를 초래할 수 있음</td><td>가장 높은 수준의 통제 필요</td></tr>
+        </table>
+        <div class="callout tip"><b>주의</b>안전등급은 "소프트웨어가 복잡한가?"로 결정하지 않습니다. 실패했을 때 환자·사용자에게 줄 수 있는 위해가 핵심입니다.</div>
+        <h4>등급이 중요한 이유</h4>
+        <div class="keyrow"><div class="keychip"><b>산출물 범위</b> 등급이 높을수록 산출물↑</div><div class="keychip"><b>검증 깊이</b> 단위·통합·시스템 검증 강화</div><div class="keychip"><b>변경 영향분석</b> 릴리즈 후 안전 영향 검토</div></div>
+        <div class="callout"><b>등급은 낮출 수 있다</b>외부(하드웨어 등) <span class="term">위험 통제 수단</span>으로 소프트웨어 항목이 위해에 기여하는 정도를 낮추면 안전등급을 낮출 수 있습니다.</div>`},
+      {t:"소프트웨어 개발 프로세스", en:"Software Development Process", body:`
+        <p>개발 프로세스는 소프트웨어 요구사항부터 릴리즈까지의 활동을 체계적으로 관리합니다.</p>
+        <div class="flow">
+          <div class="fstep">개발 계획<small>Plan</small></div><div class="farrow">→</div>
+          <div class="fstep">요구사항<small>Requirements</small></div><div class="farrow">→</div>
+          <div class="fstep">아키텍처<small>Architecture</small></div><div class="farrow">→</div>
+          <div class="fstep">상세설계·단위<small>Detailed/Unit</small></div><div class="farrow">→</div>
+          <div class="fstep">통합·시험<small>Integration/Test</small></div><div class="farrow">→</div>
+          <div class="fstep">릴리즈<small>Release</small></div>
+        </div>
+        <h4>주요 산출물</h4>
+        <table>
+          <tr><th>산출물</th><th>목적</th><th>AIVIS 예시</th></tr>
+          <tr><td>Software Development Plan</td><td>개발 방식·역할·산출물·검증전략 정의</td><td>Qanti 버전별 개발 계획</td></tr>
+          <tr><td>Software Requirements Spec.</td><td>소프트웨어가 무엇을 해야 하는지 정의</td><td>분석 실행, 결과 표시, 사용자 권한, 로그</td></tr>
+          <tr><td>Architecture Design</td><td>구성요소·인터페이스 정의</td><td>UI, 분석 엔진, DB, 모델 모듈</td></tr>
+          <tr><td>Unit Implementation</td><td>소프트웨어 단위 구현</td><td>ROI 처리 모듈, IHC 정량화 모듈</td></tr>
+          <tr><td>Software Verification</td><td>요구·설계대로 구현됐는지 확인</td><td>Unit/Integration/System Test</td></tr>
+          <tr><td>Software Release</td><td>릴리즈 승인 및 버전 식별</td><td>배포 패키지, 릴리즈 노트, 승인 기록</td></tr>
+        </table>
+        <div class="callout"><b>추적성 (Traceability)</b>요구사항 → 설계 → 구현 → 테스트 → 릴리즈가 서로 연결되어야 합니다. 이 연결성을 추적성이라고 합니다.</div>`},
+      {t:"유지보수와 변경관리", en:"Maintenance & Change Control", body:`
+        <p>의료기기 소프트웨어는 출시 후에도 유지보수됩니다. 변경은 단순 수정이 아니라 <b>안전성·규제 영향 검토</b>가 필요한 활동입니다.</p>
+        <h4>유지보수 기본 흐름</h4>
+        <div class="flow">
+          <div class="fstep">변경 요청</div><div class="farrow">→</div>
+          <div class="fstep">영향 분석</div><div class="farrow">→</div>
+          <div class="fstep">수정 구현</div><div class="farrow">→</div>
+          <div class="fstep">검증</div><div class="farrow">→</div>
+          <div class="fstep">릴리즈</div>
+        </div>
+        <table>
+          <tr><th>변경 유형</th><th>예시</th><th>검토 포인트</th></tr>
+          <tr><td>버그 수정</td><td>결과 화면 표시 오류 수정</td><td>기존 기능 영향, 회귀 테스트 필요성</td></tr>
+          <tr><td>알고리즘 변경</td><td>HER2 score 계산 로직 개선</td><td>성능, 위험관리, 임상 평가 영향</td></tr>
+          <tr><td>UI 변경</td><td>결과 화면 레이아웃 변경</td><td>사용자 오해 가능성, 사용적합성 영향</td></tr>
+          <tr><td>보안 패치</td><td>라이브러리 취약점 수정</td><td>SOUP 버전, 검증 범위, 배포 영향</td></tr>
+        </table>
+        <div class="callout"><b>실무 주의</b>"작은 수정"이라도 의료기기 소프트웨어에서는 <span class="term">변경 영향분석</span>이 필요할 수 있습니다. 특히 알고리즘·결과 표시·데이터 처리 로직 변경은 위험관리와 연결하세요.</div>`},
+      {t:"SOUP와 문제 해결", en:"SOUP & Problem Resolution", body:`
+        <h4>SOUP란?</h4>
+        <p><span class="term">SOUP(Software of Unknown Provenance)</span>는 이미 개발되어 사용 가능하지만, 의료기기 개발 프로세스에 맞춰 완전히 관리되지 않았을 수 있는 소프트웨어 항목입니다.</p>
+        <table>
+          <tr><th>SOUP 예시</th><th>AIVIS 관점 관리사항</th></tr>
+          <tr><td>오픈소스 라이브러리</td><td>버전, 라이선스, 취약점, 사용 목적 기록</td></tr>
+          <tr><td>상용 라이브러리</td><td>공급사, 업데이트 정책, 알려진 문제점 확인</td></tr>
+          <tr><td>운영체제/런타임</td><td>호환성, 보안 패치, 지원 종료 여부 확인</td></tr>
+          <tr><td>AI 프레임워크</td><td>버전 고정, 재현성, 모델 실행 영향 확인</td></tr>
+        </table>
+        <h4>문제 해결 프로세스 (Problem Resolution)</h4>
+        <div class="flow">
+          <div class="fstep">문제 식별</div><div class="farrow">→</div>
+          <div class="fstep">원인 분석</div><div class="farrow">→</div>
+          <div class="fstep">위험 영향 평가</div><div class="farrow">→</div>
+          <div class="fstep">수정·검증</div><div class="farrow">→</div>
+          <div class="fstep">종결 기록</div>
+        </div>
+        <div class="callout"><b>SOUP 관리 핵심</b>"썼다"가 아니라 "무엇을, 어떤 버전으로, 왜 사용했고, 어떤 위험이 있으며, 어떻게 검증했는가"가 기록되어야 합니다.</div>`},
+      {t:"Qanti 제품 적용 사례", en:"Qanti Case Studies", body:`
+        <p>아래는 신입 교육용 단순화 사례입니다. 실제 개발 문서에는 제품별 상세 요구사항·설계·검증·추적성이 필요합니다.</p>
+        <div class="callout case"><b>사례 1. Qanti Breast HER2 알고리즘 업데이트</b>변경: HER2 score 산출 로직 개선 · IEC 62304: 요구사항·설계 변경, 구현, 검증, 릴리즈 기록 · ISO 14971 연계: 잘못된 score 산출로 인한 진단 영향 위험 검토</div>
+        <div class="callout case"><b>사례 2. 결과 화면 UI 변경</b>변경: 정량분석 결과 표시 방식 변경 · IEC 62304: UI 요구사항·검증 케이스 업데이트 · IEC 62366-1 연계: 사용자 오해·사용적합성 영향 검토</div>
+        <div class="callout case"><b>사례 3. 오픈소스 라이브러리 보안 패치</b>변경: 취약점 라이브러리 버전 업데이트 · IEC 62304: SOUP 버전 변경, 영향분석, 회귀검증 · 사이버보안: 취약점 심각도·exploit 가능성·배포 필요성 검토</div>
+        <div class="callout tip"><b>오늘 꼭 기억할 6가지 ✅</b>① 생명주기 표준이다 · ② 안전등급은 실패 시 위해 영향으로 결정 · ③ 요구–설계–구현–검증–릴리즈 추적성 · ④ 출시 후 변경도 유지보수 프로세스 · ⑤ SOUP는 버전·위험·검증·알려진 문제 관리 · ⑥ 소프트웨어 변경은 ISO 14971과 연결</div>`}
+    ],
+    quiz:[
+      {q:"IEC 62304의 주요 목적은 무엇인가?",opts:["의료기기 광고 문구 관리","의료기기 소프트웨어 생명주기 프로세스 관리","임상시험 설계","제품 가격 결정"],a:1,exp:"IEC 62304는 의료기기 소프트웨어 개발 및 유지보수 생명주기 프로세스를 다룹니다."},
+      {q:"Software Safety Class를 결정할 때 가장 중요한 기준은?",opts:["코드 라인 수","개발자 수","소프트웨어 실패 시 위해 영향","UI 디자인 복잡도"],a:2,exp:"안전등급은 소프트웨어 실패가 환자·사용자에게 미칠 수 있는 위해 영향에 따라 결정됩니다."},
+      {q:"Class C에 대한 설명으로 가장 적절한 것은?",opts:["실패해도 위해가 없다","문서화가 필요 없다","마케팅용 소프트웨어에만 해당한다","실패 시 사망 또는 중대한 상해 가능성이 있다"],a:3,exp:"Class C는 가장 높은 안전등급으로, 중대한 위해 가능성을 고려합니다."},
+      {q:"Software Requirements Specification의 목적은?",opts:["소프트웨어가 무엇을 해야 하는지 정의","영업 전략 수립","계약서 작성","회사 조직도 관리"],a:0,exp:"SRS는 소프트웨어 요구사항을 정의하고 이후 설계와 검증의 기준이 됩니다."},
+      {q:"Traceability(추적성)의 의미로 가장 적절한 것은?",opts:["화면 색상 통일","요구사항-설계-구현-테스트 간 연결성","소스코드 압축","문서 삭제 기록"],a:1,exp:"추적성은 요구사항부터 테스트까지 연결되어 있음을 보여주는 핵심 개념입니다."},
+      {q:"출시 후 버그 수정은 IEC 62304 관점에서 무엇에 해당하는가?",opts:["마케팅 활동","사용자 교육","Software Maintenance","임상시험"],a:2,exp:"출시 후 변경·버그 수정·패치 등은 유지보수 프로세스로 관리합니다."},
+      {q:"SOUP에 해당할 수 있는 것은?",opts:["오픈소스 라이브러리","회사 로고","교육 수료증","제품 브로슈어"],a:0,exp:"오픈소스·상용 라이브러리, 런타임 등은 SOUP 관리 대상이 될 수 있습니다."},
+      {q:"소프트웨어 안전등급(Software Safety Class)에 대한 설명으로 옳은 것은?",opts:["한 번 정하면 절대 변경할 수 없다","외부(하드웨어 등) 위험 통제 수단으로 위해 기여도를 낮추면 등급을 낮출 수 있다","코드가 복잡할수록 등급이 높아진다","개발자가 임의로 등급을 부여한다"],a:1,exp:"안전등급은 소프트웨어가 위해에 기여하는 정도로 결정되며, 외부 위험 통제 수단으로 기여도를 낮추면 등급을 낮출 수 있습니다. 복잡도가 아니라 위해 영향이 기준입니다."},
+      {q:"알고리즘 변경 시 반드시 검토해야 할 사항은?",opts:["회사 명함 디자인","위험관리 및 검증 영향","사무실 좌석 배치","SNS 홍보 문구"],a:1,exp:"알고리즘 변경은 성능·검증·위험관리·임상적 영향과 연결될 수 있습니다."},
+      {q:"IEC 62304와 ISO 14971의 관계로 맞는 것은?",opts:["서로 관련 없다","IEC 62304가 ISO 14971을 대체한다","소프트웨어 위험관리는 ISO 14971 위험관리와 연계된다","ISO 14971은 광고 표준이다"],a:2,exp:"IEC 62304의 소프트웨어 위험 관련 활동은 ISO 14971 위험관리 프로세스와 연결됩니다."}
+    ]
+  },
+  {
+    id:"iec62366", code:"IEC 62366-1:2015", color:"#A88B78",
+    title:"의료기기 사용적합성 공학", en:"Application of usability engineering to medical devices",
+    sub:"사용 오류로 인한 위험을 줄이기 위해 사용적합성 공학(Usability Engineering)을 의료기기에 적용하는 프로세스를 규정합니다.",
+    chapters:[
+      {t:"개요와 핵심 용어", en:"Overview & Key Terms", body:`
+        <p><b>IEC 62366-1</b>은 <span class="term">사용적합성 공학(Usability Engineering)</span>을 통해 <span class="term">사용 오류(use error)</span>로 인한 위험을 식별·평가·완화하는 프로세스를 규정합니다. "사용자가 실수하지 않게 만드는 것"이 아니라, "사용과 관련된 위험을 체계적으로 관리"하는 것이 목표입니다.</p>
+        <h4>핵심 용어</h4>
+        <div class="keyrow"><div class="keychip"><b>Usability</b> 사용적합성</div><div class="keychip"><b>Use error</b> 사용 오류</div><div class="keychip"><b>User interface</b> 사용자 인터페이스</div></div>
+        <div class="callout"><b>Use error vs 사용자 잘못</b>'사용 오류(use error)'는 사용자를 탓하는 개념이 아니라, 의도한 결과와 다른 사용 행위로 설계상 개선 대상으로 봅니다.</div>`},
+      {t:"사용적합성 공학 프로세스", en:"Usability Engineering Process", body:`
+        <p>표준은 다음과 같은 흐름의 프로세스를 요구합니다.</p>
+        <ul><li><span class="term">사용 사양(Use specification)</span> — 의도한 사용자·용도·사용 환경 정의</li>
+        <li><span class="term">사용자 인터페이스 사양(UI specification)</span> 수립</li>
+        <li><span class="term">위험 관련 사용 시나리오(hazard-related use scenarios)</span> 식별</li>
+        <li><span class="term">사용자 인터페이스 평가 계획</span> 수립</li>
+        <li><span class="term">형성 평가(Formative evaluation)</span> — 개발 중 반복적 개선</li>
+        <li><span class="term">총괄 평가(Summative evaluation)</span> — 최종 사용적합성 검증</li></ul>
+        <div class="callout tip"><b>Formative vs Summative</b>형성 평가는 개발 과정에서 문제를 찾아 고치기 위한 것이고, 총괄 평가는 최종 설계가 안전하게 사용 가능함을 입증(validation)하기 위한 것입니다.</div>`},
+      {t:"사용 관련 위험과 평가", en:"Use-related Risk & Evaluation", body:`
+        <p>사용적합성 공학은 위험관리(ISO 14971)와 긴밀히 연계됩니다. <span class="term">위험 관련 사용 시나리오</span>를 도출하고, 이로 인한 위해상황을 분석합니다.</p>
+        <ul><li>안전에 핵심적인 작업을 식별 (critical tasks)</li>
+        <li>대표 사용자 그룹으로 <span class="term">총괄 평가(usability test)</span> 수행</li>
+        <li>관찰된 사용 오류와 어려움을 분석하여 위험 수용 가능성 판단</li>
+        <li>필요 시 UI를 개선하고 재평가</li></ul>
+        <div class="callout"><b>사용적합성 파일</b>모든 활동과 근거는 <span class="term">사용적합성 공학 파일(Usability Engineering File)</span>에 기록되어 추적 가능해야 합니다.</div>
+        <div class="callout tip"><b>표준 패밀리</b>IEC 62366-1은 프로세스 표준이며, 적용 지침은 IEC TR 62366-2가 보완합니다. SaMD에서는 화면 UI·알람·경고 메시지 설계가 핵심 평가 대상이 됩니다.</div>`}
+    ],
+    quiz:[
+      {q:"IEC 62366-1이 줄이고자 하는 위험의 주된 원천은?", opts:["전기적 결함","사용 오류(use error)","재료 독성","전자파 간섭"],a:1,exp:"IEC 62366-1은 사용 오류로 인한 위험을 사용적합성 공학으로 관리합니다."},
+      {q:"개발 과정 중 문제를 찾아 개선하기 위한 반복적 평가는?", opts:["총괄 평가(Summative)","형성 평가(Formative)","경영검토","내부심사"],a:1,exp:"형성 평가(Formative evaluation)는 개발 중 문제를 찾아 개선하기 위한 것입니다."},
+      {q:"최종 설계가 안전하게 사용 가능함을 입증하는 평가는?", opts:["형성 평가(Formative)","총괄 평가(Summative)","구매 평가","설계 검토"],a:1,exp:"총괄 평가(Summative evaluation)는 최종 사용적합성을 검증(validation)합니다."},
+      {q:"의도한 사용자·용도·사용 환경을 정의하는 것은?", opts:["사용 사양(Use specification)","품질 매뉴얼","위험관리 계획","형상 관리"],a:0,exp:"사용 사양(Use specification)이 의도한 사용자·용도·환경을 정의합니다."},
+      {q:"IEC 62366-1은 어떤 표준과 가장 긴밀히 연계됩니까?", opts:["ISO 9001","ISO 14971 위험관리","ISO 27001","ISO 14001"],a:1,exp:"사용 관련 위험은 ISO 14971 위험관리 프로세스와 연계해 관리됩니다."},
+      {q:"'사용 오류(use error)'를 바라보는 올바른 관점은?", opts:["전적으로 사용자의 잘못","설계상 개선의 대상","무시해도 되는 변수","교육으로만 해결"],a:1,exp:"사용 오류는 사용자를 탓하는 개념이 아니라 설계로 개선해야 할 대상입니다."},
+      {q:"사용 사양 정의 다음에 수립하는 것은?", opts:["품질 매뉴얼","사용자 인터페이스 사양(UI specification)","구매 계획","형상관리 대장"],a:1,exp:"사용 사양에 이어 사용자 인터페이스 사양(UI specification)을 수립합니다."},
+      {q:"안전에 핵심적인 작업을 가리키는 용어는?", opts:["optional tasks","critical tasks(핵심 작업)","marketing tasks","legacy tasks"],a:1,exp:"안전에 핵심적인 작업을 critical tasks로 식별해 집중 평가합니다."},
+      {q:"사용적합성 공학의 모든 활동·근거를 기록하는 문서는?", opts:["위험관리 파일","사용적합성 공학 파일(Usability Engineering File)","품질 매뉴얼","형상관리 대장"],a:1,exp:"모든 활동과 근거는 사용적합성 공학 파일에 기록되어 추적 가능해야 합니다."},
+      {q:"SaMD에서 사용적합성 평가의 핵심 대상이 되는 것은?", opts:["포장 디자인","화면 UI·알람·경고 메시지","제품 가격표","회사 로고"],a:1,exp:"SaMD에서는 화면 UI·알람·경고 메시지 설계가 핵심 평가 대상이 됩니다."}
+    ]
+  }
+];
+
+const GLOSSARY = [
+  {ko:"품질경영시스템",en:"QMS (Quality Management System)",std:"ISO 13485",def:"의료기기의 품질을 일관되게 보장하기 위해 조직이 수립·운영하는 경영 시스템."},
+  {ko:"의료기기 파일",en:"Medical Device File",std:"ISO 13485",def:"제품 유형/계열별로 사양·라벨·생산·설치·서비스 절차를 한데 모은 기록."},
+  {ko:"시정·예방조치",en:"CAPA",std:"ISO 13485",def:"발생한 부적합의 재발 방지(시정)와 잠재 부적합의 예방(예방)을 위한 활동."},
+  {ko:"검증",en:"Verification",std:"ISO 13485",def:"출력이 입력 요구사항을 만족하는지 확인하는 활동."},
+  {ko:"유효성확인",en:"Validation",std:"ISO 13485",def:"실제 사용 환경에서 의도한 용도를 만족하는지 확인하는 활동."},
+  {ko:"경영검토",en:"Management Review",std:"ISO 13485",def:"최고경영진이 QMS의 적절성·효과성을 정기적으로 검토하는 활동."},
+  {ko:"위험",en:"Risk",std:"ISO 14971",def:"위해의 발생 확률과 심각도의 조합."},
+  {ko:"위해",en:"Harm",std:"ISO 14971",def:"사람의 건강 손상 또는 재산·환경의 피해."},
+  {ko:"위해요인",en:"Hazard",std:"ISO 14971",def:"위해를 일으킬 수 있는 잠재적 원천."},
+  {ko:"위해상황",en:"Hazardous Situation",std:"ISO 14971",def:"사람·재산·환경이 위해요인에 노출된 상황."},
+  {ko:"잔여 위험",en:"Residual Risk",std:"ISO 14971",def:"위험 통제 수단을 적용한 뒤에도 남아 있는 위험."},
+  {ko:"편익-위험 분석",en:"Benefit-Risk Analysis",std:"ISO 14971",def:"잔여 위험과 의료적 편익을 비교·형량하는 분석."},
+  {ko:"위험 통제",en:"Risk Control",std:"ISO 14971",def:"본질적 안전 설계 → 보호 수단 → 안전 정보 순으로 위험을 낮추는 활동."},
+  {ko:"안전 등급",en:"Safety Classification",std:"IEC 62304",def:"소프트웨어 고장이 유발할 수 있는 위해 정도에 따른 A/B/C 등급."},
+  {ko:"출처 불명 소프트웨어",en:"SOUP",std:"IEC 62304",def:"출처가 불분명하거나 본 표준에 따라 개발되지 않은 소프트웨어."},
+  {ko:"소프트웨어 생명주기",en:"Software Life Cycle",std:"IEC 62304",def:"기획·개발·유지보수·폐기에 이르는 소프트웨어의 전 과정."},
+  {ko:"형상 관리",en:"Configuration Management",std:"IEC 62304",def:"소프트웨어 항목의 식별·변경·이력을 체계적으로 통제하는 활동."},
+  {ko:"사용적합성",en:"Usability",std:"IEC 62366-1",def:"의도한 사용 환경에서 효과적·효율적·안전하게 사용할 수 있는 특성."},
+  {ko:"사용 오류",en:"Use Error",std:"IEC 62366-1",def:"의도한 결과와 다른 사용 행위. 사용자 탓이 아닌 설계 개선의 대상."},
+  {ko:"형성 평가",en:"Formative Evaluation",std:"IEC 62366-1",def:"개발 과정 중 문제를 찾아 개선하기 위한 반복적 평가."},
+  {ko:"총괄 평가",en:"Summative Evaluation",std:"IEC 62366-1",def:"최종 설계의 사용적합성을 입증(validation)하는 평가."},
+  {ko:"사용 사양",en:"Use Specification",std:"IEC 62366-1",def:"의도한 사용자·용도·사용 환경에 대한 정의."},
+  {ko:"사건의 연쇄",en:"Sequence of Events",std:"ISO 14971",def:"Hazard(위험원)가 위해상황으로 이어지는 사건의 흐름."},
+  {ko:"위험관리 계획",en:"Risk Management Plan",std:"ISO 14971",def:"프로젝트 시작 시 위험관리 범위·책임·허용 기준·검토 방법을 정한 계획서."},
+  {ko:"위험관리 파일",en:"Risk Management File",std:"ISO 14971",def:"위험관리 활동의 문서·기록을 추적 가능하게 모은 문서 집합."},
+  {ko:"위험 추정",en:"Risk Estimation",std:"ISO 14971",def:"위해의 심각도(Severity)와 발생 가능성(Probability)을 고려해 위험 수준을 추정하는 활동."},
+  {ko:"예측 가능한 오사용",en:"Reasonably Foreseeable Misuse",std:"ISO 14971",def:"정상 사용 외에 충분히 예상 가능한 잘못된 사용. 위험분석 대상에 포함."},
+  {ko:"추적성",en:"Traceability",std:"IEC 62304",def:"요구사항–설계–구현–테스트–릴리즈가 서로 연결되어 있음을 보여주는 성질."},
+  {ko:"문제 해결",en:"Problem Resolution",std:"IEC 62304",def:"발견된 문제를 식별·분석·수정·검증·종결 기록으로 관리하는 프로세스."},
+  {ko:"변경 영향분석",en:"Change Impact Analysis",std:"IEC 62304",def:"소프트웨어 변경이 안전성·기능·검증에 미치는 영향을 분석하는 활동."},
+  {ko:"설계관리",en:"Design Control",std:"ISO 13485",def:"설계입력–출력–검토–검증–유효성확인–이관으로 이어지는 설계개발 관리 체계."},
+  {ko:"설계이력파일",en:"DHF (Design History File)",std:"ISO 13485",def:"설계개발의 입력·출력·검토·검증·유효성확인 기록을 모은 파일."},
+  {ko:"시판 후 감시",en:"PMS (Post-Market Surveillance)",std:"ISO 13485",def:"출시 후 현장 정보를 수집·분석해 품질·위험관리에 반영하는 활동."}
+];
+
+const BADGES = [
+  {id:"first",icon:"🌱",name:"첫 걸음",desc:"첫 챕터를 학습했어요"},
+  {id:"quiz100",icon:"🎯",name:"퀴즈 만점",desc:"퀴즈에서 만점을 받았어요"},
+  {id:"streak3",icon:"🔥",name:"3일 연속",desc:"3일 연속 학습했어요"},
+  {id:"iso13485",icon:"🏅",name:"ISO 13485 수료",desc:"ISO 13485 과정 완료"},
+  {id:"iso14971",icon:"🏅",name:"ISO 14971 수료",desc:"ISO 14971 과정 완료"},
+  {id:"iec62304",icon:"🏅",name:"IEC 62304 수료",desc:"IEC 62304 과정 완료"},
+  {id:"iec62366",icon:"🏅",name:"IEC 62366-1 수료",desc:"IEC 62366-1 과정 완료"},
+  {id:"allclear",icon:"👑",name:"올 클리어",desc:"4개 표준을 모두 완료했어요"}
+];
+const PASS = 80;
+const DAILY_GOAL = 50;
+const MAXHEARTS = 5;
+const HEALTHY_CELLS = 5;
+
+/* ===================== STATE ===================== */
+function blankState(){return {name:"",points:0,badges:[],streak:{last:"",count:0},progress:{},last:null,daily:{date:"",xp:0},wrong:{},muted:false};}
+let S = loadState();
+function loadState(){try{const s=JSON.parse(localStorage.getItem('AIVIS_STATE'));return s&&s.progress?s:blankState();}catch(e){return blankState();}}
+function save(){try{localStorage.setItem('AIVIS_STATE',JSON.stringify(S));}catch(e){}}
+function ensure(id){const p=S.progress[id]||(S.progress[id]={read:{},awd:{},quizBest:0,quizPassed:false,feedbackDone:false,completedAt:""});if(!p.awd)p.awd={};if(!p.read)p.read={};if(p.feedbackDone===undefined)p.feedbackDone=false;return p;}
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function award(p){S.points+=p;addDaily(p);}
+function dailyXP(){const t=today();return (S.daily&&S.daily.date===t)?S.daily.xp:0;}
+function addDaily(p){if(!S.daily)S.daily={date:"",xp:0};const t=today();if(S.daily.date!==t){S.daily.date=t;S.daily.xp=0;}const before=S.daily.xp;S.daily.xp+=p;if(before<DAILY_GOAL&&S.daily.xp>=DAILY_GOAL){sfx('goal');toast('🎯 오늘의 목표 달성! 에이비가 신났어요 🍀');}}
+function touchStreak(){const t=today(),st=S.streak;if(st.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();st.count=(st.last===ys)?st.count+1:1;st.last=t;if([3,7,14,30,50,100].indexOf(st.count)>=0){sfx('streak');setTimeout(function(){celebrate();toast('🔥 '+st.count+'일 연속 학습! 에이비가 자랑스러워해요');},250);}}
+function stdById(id){return STANDARDS.find(s=>s.id===id);}
+function readCount(id){const p=S.progress[id];return p?Object.keys(p.read).filter(k=>p.read[k]).length:0;}
+function progressPct(std){const p=S.progress[std.id];if(!p)return 0;const total=std.chapters.length+2;const done=readCount(std.id)+(p.quizPassed?1:0)+(p.feedbackDone?1:0);return Math.round(done/total*100);}
+function isComplete(id){const p=S.progress[id];return !!(p&&p.completedAt);}
+function completedCount(){return STANDARDS.filter(s=>isComplete(s.id)).length;}
+function refreshBadges(){const have=new Set(S.badges);const newly=[];function add(id){if(!have.has(id)){have.add(id);newly.push(id);}}if(Object.values(S.progress).some(p=>p.read&&Object.keys(p.read).length>0))add('first');if(Object.values(S.progress).some(p=>p.quizBest>=100))add('quiz100');if(S.streak.count>=3)add('streak3');STANDARDS.forEach(s=>{if(isComplete(s.id))add(s.id);});if(completedCount()===STANDARDS.length)add('allclear');S.badges=[...have];if(newly.length){const names=newly.map(id=>{const b=BADGES.find(x=>x.id===id);return b?b.icon+' '+b.name:id;});toast('배지 획득! '+names.join(', '));}}
+
+/* read 상태를 on/off로 설정. val=true면 완료, false면 해제 */
+function setRead(id,idx,val){
+  const p=ensure(id);
+  if(val){
+    if(!p.read[idx]){p.read[idx]=true;touchStreak();if(!p.awd[idx]){p.awd[idx]=true;award(10);}}
+  } else {
+    if(p.read[idx])delete p.read[idx];
+  }
+  checkComplete(id);refreshBadges();save();syncChrome();
+}
+function markRead(id,idx){S.last={std:id,chap:idx};setRead(id,idx,true);}
+/* 목차 체크박스 클릭 → 해당 챕터 완료 on/off 토글 */
+function toggleRead(id,idx,ev){
+  if(ev){ev.stopPropagation();}
+  const p=ensure(id);
+  setRead(id,idx,!p.read[idx]);
+  renderTOC();
+  if(typeof renderHome==='function'){/* 홈 진도는 홈 진입 시 갱신 */}
+}
+function recordQuiz(id,pct){const p=ensure(id);if(pct>p.quizBest)p.quizBest=pct;if(pct>=PASS&&!p.quizPassed){p.quizPassed=true;award(50);}touchStreak();checkComplete(id);refreshBadges();save();syncChrome();}
+function checkComplete(id){const std=stdById(id),p=S.progress[id];if(!p)return;if(readCount(id)===std.chapters.length&&p.quizPassed&&p.feedbackDone&&!p.completedAt){p.completedAt=new Date().toISOString();award(100);sfx('complete');celebrate();toast('🎉 '+std.code+' 과정을 완료했어요! 수료증을 받을 수 있어요.');}}
+function setName(v){S.name=v;save();const ci=document.getElementById('certName');if(ci&&ci.value!==v)ci.value=v;}
+
+/* ===================== NAV / VIEWS ===================== */
+const VIEWS=['home','detail','dashboard','glossary','certificate'];
+function showView(v){
+  VIEWS.forEach(id=>{const el=document.getElementById(id);el.style.display=(id===v)?'block':'none';});
+  ['home','dashboard','glossary'].forEach(n=>{const el=document.getElementById('nav-'+n);if(el)el.classList.toggle('active',n===v);});
+  if(v==='home')renderHome();
+  if(v==='dashboard')renderDashboard();
+  if(v==='glossary')renderGlossary(document.getElementById('glSearch').value||'');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function syncChrome(){document.getElementById('navPts').textContent='⭐ '+S.points+' P';}
+
+/* ===================== HOME ===================== */
+function renderHome(){
+  syncChrome();
+  const dg=dailyXP(), dgp=Math.min(100,Math.round(dg/DAILY_GOAL*100));
+  document.getElementById('heroStats').innerHTML=`
+    <div class="stat"><div class="v">${S.points}<small> P</small></div><div class="k">학습 포인트</div></div>
+    <div class="stat"><div class="v">${S.streak.count}<small> 일</small></div><div class="k">연속 학습 🔥</div></div>
+    <div class="stat"><div class="v">${S.badges.length}<small> / ${BADGES.length}</small></div><div class="k">배지</div></div>
+    <div class="stat"><div class="v">${completedCount()}<small> / ${STANDARDS.length}</small></div><div class="k">수료 표준</div></div>
+    <div class="stat goalstat"><div class="v">${dg}<small> / ${DAILY_GOAL} XP</small></div><div class="k">오늘의 목표 🎯</div><div class="goalbar"><i style="width:${dgp}%"></i></div></div>`;
+  const rw=document.getElementById('resumeWrap');
+  if(S.last && !isComplete(S.last.std)){const std=stdById(S.last.std);rw.innerHTML=`<button class="resume" onclick="openStd('${std.id}',${S.last.chap})">▶ 이어보기 · ${std.code} ${S.last.chap+1}장</button>`;}else rw.innerHTML='';
+  document.getElementById('catGrid').innerHTML=STANDARDS.map(s=>{
+    const pct=progressPct(s),done=isComplete(s.id);
+    return `<div class="card" onclick="openStd('${s.id}')">
+      <span class="tag" style="background:${s.color}">${s.code}</span>
+      ${done?'<span class="doneflag">✓ 수료</span>':''}
+      <h3>${s.title}${crownFor(s.id)}</h3>
+      <div class="ko">${s.en}</div>
+      <div class="pbar"><i style="width:${pct}%"></i></div>
+      <div class="pmeta"><span>진도 ${pct}%</span><span>${readCount(s.id)}/${s.chapters.length} 챕터${S.progress[s.id]&&S.progress[s.id].quizPassed?' · 퀴즈':''}${S.progress[s.id]&&S.progress[s.id].feedbackDone?' · 소감':''}</span></div>
+      <div class="meta"><span><b>${s.chapters.length}</b> 챕터</span><span><b>${s.quiz.length}</b> 퀴즈</span><span>소감 ✓</span></div>
+      <div class="arrow">→</div></div>`;
+  }).join('');
+}
+
+/* ===================== DETAIL ===================== */
+let cur=null,curChap=0,curView='chap';
+function openStd(id,chap){
+  sfx('click');
+  cur=stdById(id);curChap=chap||0;
+  document.getElementById('crumbStd').textContent=cur.code;
+  const tg=document.getElementById('dTag');tg.textContent=cur.code;tg.style.background=cur.color;
+  document.getElementById('dTitle').textContent=cur.title;
+  document.getElementById('dSub').textContent=cur.sub;
+  showView('detail');
+  showChapter(curChap);
+}
+function renderTOC(){
+  const p=S.progress[cur.id]||{read:{}};
+  const wN=wrongCount(cur.id);
+  document.getElementById('toc').innerHTML=`<div class="toc-t">학습 경로 · PATH</div>
+    <div class="toc-hint">앞 챕터를 끝내면 다음 챕터가 열려요. 동그라미로 완료를 켜고 끌 수 있어요.</div>`+
+    cur.chapters.map((c,i)=>{const on=p.read&&p.read[i];const unlocked=chapUnlocked(cur.id,i);
+      if(!unlocked){return `<button class="locked" onclick="toast('이전 챕터를 먼저 완료해 주세요 🔒')"><span class="ck">🔒</span>${i+1}. ${c.t}</button>`;}
+      return `<button class="${i===curChap&&curView==='chap'?'active':''}" onclick="showChapter(${i})">
+        <span class="ck ${on?'on':''}" title="완료 표시 켜기/끄기" onclick="toggleRead('${cur.id}',${i},event)">${on?'✓':''}</span>${i+1}. ${c.t}</button>`;}).join('')+
+    (allRead(cur.id)
+      ? `<button class="quiz-link ${curView==='quiz'?'active':''}" onclick="startQuiz()">🎯 퀴즈 풀기${p.quizPassed?' ✓':''}</button>`
+      : `<button class="quiz-link locked" onclick="toast('모든 챕터를 먼저 학습해 주세요 🔒')">🔒 퀴즈 풀기</button>`)+
+    (wN>0?`<button class="quiz-link" style="color:var(--bad)" onclick="startReview()">❌ 틀린 문제 복습 (${wN})</button>`:'')+
+    (p.quizPassed
+      ? `<button class="quiz-link ${curView==='feedback'?'active':''}" onclick="showFeedback()">💬 소감 남기기${p.feedbackDone?' ✓':''}</button>`
+      : `<button class="quiz-link locked" onclick="toast('퀴즈를 통과하면 열려요 🔒')">🔒 소감 남기기</button>`);
+}
+function showChapter(i){
+  if(!chapUnlocked(cur.id,i)){toast('이전 챕터를 먼저 완료해 주세요 🔒');return;}
+  curView='chap';curChap=i;
+  const c=cur.chapters[i];
+  markRead(cur.id,i);
+  document.getElementById('pane').innerHTML=`
+    <div class="content">
+      <div class="chap-no">CHAPTER ${i+1} / ${cur.chapters.length} · ${c.en}</div>
+      <h3>${c.t}</h3>
+      ${c.body}
+      <div class="chap-nav">
+        <button class="btn ghost" onclick="showChapter(${i-1})" ${i===0?'disabled':''}>← 이전</button>
+        ${i<cur.chapters.length-1?`<button class="btn primary" onclick="showChapter(${i+1})">다음 →</button>`:`<button class="btn taupe" onclick="startQuiz()">퀴즈 풀러 가기 🎯</button>`}
+      </div>
+    </div>`;
+  renderTOC();window.scrollTo({top:120,behavior:'smooth'});
+}
+
+/* ===================== QUIZ ===================== */
+let _cloverN=0;
+function cloverR(inv){return 66+Math.max(0,Math.min(5,inv))*23.8;}
+function cloverMascot(invasion,anim){
+  invasion=Math.max(0,Math.min(5,invasion));
+  const uid='cv'+(_cloverN++);
+  const R=cloverR(invasion),Rp=cloverR(invasion-1);
+  function mood(io){if(invasion<=io)return 0;return (invasion-io===1)?1:2;}
+  const cells=[
+    {cx:66,cy:94,io:3,color:'#8C9FC6',eyes:'<ellipse cx="54" cy="86" rx="17" ry="20" fill="#fff"/><circle cx="60" cy="91" r="11" fill="#1d2330"/><ellipse cx="82" cy="96" rx="15" ry="18" fill="#fff"/><circle cx="86" cy="101" r="10" fill="#1d2330"/>',mh:'<path d="M58 114 q9 9 17 0" fill="none" stroke="#1d2330" stroke-width="3.4" stroke-linecap="round"/>',mw:'<path d="M59 117 q4 3 8 0 q4 -3 8 0" fill="none" stroke="#1d2330" stroke-width="3" stroke-linecap="round"/>',ms:'<path d="M58 121 q9 -10 17 0" fill="none" stroke="#1d2330" stroke-width="3.4" stroke-linecap="round"/>'},
+    {cx:134,cy:94,io:2,color:'#AFC1DC',eyes:'<ellipse cx="120" cy="86" rx="15" ry="18" fill="#fff"/><circle cx="124" cy="90" r="10" fill="#1d2330"/><ellipse cx="150" cy="92" rx="14" ry="17" fill="#fff"/><circle cx="152" cy="96" r="9" fill="#1d2330"/>',mh:'<path d="M124 114 q8 8 16 0" fill="none" stroke="#1d2330" stroke-width="3.4" stroke-linecap="round"/>',mw:'<path d="M124 117 q4 3 8 0 q4 -3 8 0" fill="none" stroke="#1d2330" stroke-width="3" stroke-linecap="round"/>',ms:'<path d="M124 121 q8 -9 16 0" fill="none" stroke="#1d2330" stroke-width="3.4" stroke-linecap="round"/>'},
+    {cx:66,cy:162,io:1,color:'#A8BADC',eyes:'<ellipse cx="54" cy="154" rx="15" ry="18" fill="#fff"/><circle cx="57" cy="158" r="10" fill="#1d2330"/><ellipse cx="82" cy="162" rx="14" ry="17" fill="#fff"/><circle cx="83" cy="166" r="9" fill="#1d2330"/>',mh:'<path d="M52 178 q8 8 16 0" fill="none" stroke="#1d2330" stroke-width="3.2" stroke-linecap="round"/>',mw:'<path d="M53 181 q4 3 8 0 q4 -3 8 0" fill="none" stroke="#1d2330" stroke-width="3" stroke-linecap="round"/>',ms:'<path d="M52 185 q8 -9 16 0" fill="none" stroke="#1d2330" stroke-width="3.2" stroke-linecap="round"/>'},
+    {cx:134,cy:162,io:0,color:'#9DB2D6',eyes:'<ellipse cx="120" cy="156" rx="14" ry="17" fill="#fff"/><circle cx="118" cy="160" r="9" fill="#1d2330"/><ellipse cx="150" cy="160" rx="13" ry="16" fill="#fff"/><circle cx="149" cy="164" r="8" fill="#1d2330"/>',mh:'<path d="M130 178 q8 8 16 0" fill="none" stroke="#1d2330" stroke-width="3.2" stroke-linecap="round"/>',mw:'<path d="M130 181 q4 3 8 0 q4 -3 8 0" fill="none" stroke="#1d2330" stroke-width="3" stroke-linecap="round"/>',ms:'<path d="M130 185 q8 -9 16 0" fill="none" stroke="#1d2330" stroke-width="3.2" stroke-linecap="round"/>'}
+  ];
+  let blue='',brown='',faces='';
+  cells.forEach(function(c){
+    blue+='<circle cx="'+c.cx+'" cy="'+c.cy+'" r="52" fill="'+c.color+'"/>';
+    brown+='<circle cx="'+c.cx+'" cy="'+c.cy+'" r="52" fill="#A98C79"/>';
+    const md=mood(c.io);const mouth=md===0?c.mh:(md===1?c.mw:c.ms);
+    faces+=c.eyes+mouth;
+  });
+  const anm=anim?('<animate attributeName="r" from="'+Rp.toFixed(1)+'" to="'+R.toFixed(1)+'" dur="0.85s" fill="freeze"/>'):'';
+  return '<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs><radialGradient id="'+uid+'" gradientUnits="userSpaceOnUse" cx="134" cy="162" r="'+R.toFixed(1)+'"><stop offset="0.72" stop-color="#fff"/><stop offset="1" stop-color="#000"/>'+anm+'</radialGradient>'
+    +'<mask id="'+uid+'m"><rect width="200" height="240" fill="url(#'+uid+')"/></mask></defs>'
+    +'<ellipse cx="100" cy="30" rx="13" ry="19" fill="none" stroke="#A9BCDE" stroke-width="11"/>'
+    +blue+'<g mask="url(#'+uid+'m)">'+brown+'</g>'+faces+'</svg>';
+}
+function cellHpLabel(){if(isReview)return '복습 모드';return qHearts<=0?'💪 다시 도전해요!':'💙 남은 기회 '+qHearts+'/5';}
+function cancerCry(inv){const m={1:'앗, 아쉬워요! 👀',2:'조금만 더 집중! 💭',3:'거의 다 왔어요, 화이팅! 💪',4:'천천히, 다시 한 번! 🌱',5:'복습하고 다시 도전해요! 💪'};return m[inv]||'';}
+function abSay(text,kind){const el=document.getElementById('abCry');if(!el)return;el.className='abcry show '+(kind||'');el.textContent=text;}
+function quizMascot(mood){
+  let eyes,mouth,extra="";
+  const sclera=`<ellipse cx="76" cy="100" rx="19" ry="22" fill="#fff"/><ellipse cx="124" cy="100" rx="19" ry="22" fill="#fff"/>`;
+  if(mood==="happy"){
+    eyes=sclera+`<circle cx="80" cy="104" r="12" fill="#1d2330"/><circle cx="120" cy="104" r="12" fill="#1d2330"/>`;
+    mouth=`<path d="M84 132 q16 16 32 0" fill="none" stroke="#1d2330" stroke-width="4.5" stroke-linecap="round"/>`;
+    extra=`<circle cx="56" cy="124" r="9" fill="#E79BA0" opacity=".45"/><circle cx="144" cy="124" r="9" fill="#E79BA0" opacity=".45"/>`;
+  } else if(mood==="sad"){
+    eyes=sclera+`<circle cx="79" cy="106" r="11" fill="#1d2330"/><circle cx="121" cy="106" r="11" fill="#1d2330"/>`;
+    mouth=`<path d="M84 138 q16 -12 32 0" fill="none" stroke="#1d2330" stroke-width="4.5" stroke-linecap="round"/>`;
+  } else if(mood==="think"){
+    eyes=sclera+`<circle cx="82" cy="102" r="11" fill="#1d2330"/><circle cx="128" cy="98" r="11" fill="#1d2330"/>`;
+    mouth=`<path d="M88 132 q10 6 20 -2" fill="none" stroke="#1d2330" stroke-width="4" stroke-linecap="round"/>`;
+    extra=`<text x="150" y="66" font-size="30" font-weight="bold" fill="#A88B78">?</text>`;
+  } else {
+    eyes=sclera+`<circle cx="80" cy="103" r="11.5" fill="#1d2330"/><circle cx="120" cy="103" r="11.5" fill="#1d2330"/>`;
+    mouth=`<ellipse cx="100" cy="132" rx="5" ry="6.5" fill="none" stroke="#1d2330" stroke-width="3.5"/>`;
+  }
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="30" rx="11" ry="16" fill="none" stroke="#A9BCDE" stroke-width="9"/>
+    <circle cx="100" cy="108" r="60" fill="#9DB2D6"/>${eyes}${mouth}${extra}</svg>`;
+}
+let qIdx=0,qScore=0,qAnswered=false,qHearts=MAXHEARTS,qCombo=0,quizSet=[],isReview=false;
+function startQuiz(){if(!allRead(cur.id)){toast('모든 챕터를 먼저 학습해 주세요 🔒');return;}curView='quiz';isReview=false;quizSet=cur.quiz.map(function(q,i){return i;});qIdx=0;qScore=0;qHearts=HEALTHY_CELLS;qCombo=0;sfx('click');renderTOC();renderQuestion();window.scrollTo({top:120,behavior:'smooth'});}
+function renderQuestion(){
+  qAnswered=false;const qi=quizSet[qIdx];const item=cur.quiz[qi];
+  document.getElementById('pane').innerHTML=`
+    <div class="content"><div class="quiz-stage">
+      <div class="mascot-box"><div class="abcry-area"><div class="abcry" id="abCry"></div></div><div id="mascotSvg">${cloverMascot(5-qHearts,false)}</div><div class="mascot-name">에이비</div><div class="cellhp" id="cellhp">${cellHpLabel()}</div></div>
+      <div class="bubble">
+        <div class="q-progress">${isReview?'복습':'QUIZ'} ${qIdx+1} / ${quizSet.length} · ${cur.code}<span id="comboTag"></span></div>
+        <p class="q-text">${item.q}</p>
+        <div class="opts" id="opts">${item.opts.map((o,i)=>`<button class="opt" onclick="answer(${i})">${o}</button>`).join('')}</div>
+        <div class="feedback-line" id="fbLine"></div>
+        <div class="quiz-foot" id="qFoot"></div>
+      </div></div></div>`;
+}
+function answer(i){
+  if(qAnswered)return;qAnswered=true;
+  const qi=quizSet[qIdx];const item=cur.quiz[qi],correct=item.a;
+  document.querySelectorAll('#opts .opt').forEach((b,bi)=>{b.classList.add('dim');
+    if(bi===correct){b.classList.add('correct');b.classList.remove('dim');}
+    if(bi===i&&i!==correct){b.classList.add('wrong');b.classList.remove('dim');}});
+  const fb=document.getElementById('fbLine'),ms=document.getElementById('mascotSvg');
+  if(i===correct){
+    qScore++;qCombo++;
+    if(isReview)removeWrong(cur.id,qi);
+    let cheer='';
+    if(qCombo>=3){sfx('combo');cheer=` <span class="combo">콤보 ${qCombo} 🔥</span>`;}else sfx('correct');
+    fb.className='feedback-line show ok';fb.innerHTML=`<b>에이비: 딩동댕~ 정답이에요! 🎉</b>${cheer} ${item.exp}`;
+    if(ms)ms.innerHTML=cloverMascot(5-qHearts,false);
+    abAnim(ms,'anim-correct');abSay(qCombo>=3?('콤보 '+qCombo+'! 🔥'):'딩동댕! 정답! 🎉','good');
+    const ct=document.getElementById('comboTag');if(ct&&qCombo>=2)ct.textContent=' · 콤보 '+qCombo;
+  } else {
+    qCombo=0;
+    if(!isReview){qHearts=Math.max(0,qHearts-1);addWrong(cur.id,qi);}
+    sfx('wrong');
+    fb.className='feedback-line show no';fb.innerHTML=`<b>에이비: 삐-! 아쉬워요!</b> ${item.exp}`;
+    if(ms)ms.innerHTML=cloverMascot(5-qHearts,true);
+    abAnim(ms,'anim-wrong');abSay(isReview?'아쉬워요! 다시 도전 💪':cancerCry(5-qHearts),'bad');
+  }
+  const hp=document.getElementById('cellhp');if(hp)hp.innerHTML=cellHpLabel();
+  const last=qIdx>=quizSet.length-1;
+  if(qHearts<=0&&!isReview){document.getElementById('qFoot').innerHTML=`<button class="btn taupe" onclick="finishQuiz()">결과 보기</button>`;return;}
+  document.getElementById('qFoot').innerHTML=last?`<button class="btn taupe" onclick="finishQuiz()">결과 보기 🏁</button>`:`<button class="btn primary" onclick="nextQ()">다음 문제 →</button>`;
+}
+function nextQ(){qIdx++;renderQuestion();}
+function finishQuiz(){
+  const total=quizSet.length;const pct=Math.round(qScore/total*100);
+  const heartsOut=qHearts<=0&&!isReview;
+  if(!isReview)recordQuiz(cur.id,pct);
+  let mood,msg;
+  if(isReview){mood=qScore===total?'happy':'ask';msg=qScore===total?'복습 완벽해요! 틀렸던 문제를 다 맞혔어요.':'복습 끝! 남은 문제는 다시 도전해봐요.';}
+  else if(heartsOut){mood='sad';msg='이번엔 아쉬웠어요. 틀린 문제를 복습하고 다시 도전해요! 💪';}
+  else if(pct>=80){mood='happy';msg='훌륭해요! 핵심을 정확히 이해했어요.';}
+  else if(pct>=50){mood='ask';msg='좋아요! 조금만 더 복습하면 완벽해요.';}
+  else{mood='think';msg='괜찮아요. 챕터를 다시 보고 한 번 더 도전해봐요!';}
+  const passed=!isReview&&pct>=PASS, done=isComplete(cur.id);
+  if(passed)sfx('fanfare');
+  const wN=wrongCount(cur.id);
+  document.getElementById('pane').innerHTML=`
+    <div class="content result">
+      <div class="mascot-result">${cloverMascot(5-qHearts,false)}</div>
+      <div class="score">${qScore}<small> / ${total}</small></div>
+      <h3>${isReview?'복습 결과':'정답률 '+pct+'%'}</h3>
+      <p>${msg}</p>
+      ${isReview?'':`<div>${passed?'<span class="pill">✓ 합격 (80점 이상)</span>':'<span class="pill" style="background:#FBEEE8;color:#a8432a">수료 기준 80점</span>'}${passed?'<span class="pill">+50 P</span>':''}</div>`}
+      ${passed&&!done?'<p style="color:var(--muted);font-size:13px;margin-top:10px">수료증 발급에는 <b>소감 제출</b>까지 필요해요. 아래에서 소감을 남겨주세요.</p>':''}
+      <div class="chap-nav" style="justify-content:center;border:0;flex-wrap:wrap">
+        <button class="btn ghost" onclick="startQuiz()">다시 풀기 ↺</button>
+        ${wN>0?`<button class="btn ghost" onclick="startReview()">❌ 틀린 문제 복습 (${wN})</button>`:''}
+        ${done?`<button class="btn gold" onclick="openCert('${cur.id}')">🎓 수료증 받기</button>`:(passed?`<button class="btn primary" onclick="showFeedback()">교육 소감 남기기 💬</button>`:'')}
+      </div>
+    </div>`;
+  renderTOC();window.scrollTo({top:120,behavior:'smooth'});
+}
+
+/* ===================== FEEDBACK ===================== */
+function fbKey(){return 'aivis_fb_'+cur.id;}
+function loadFB(){try{return JSON.parse(localStorage.getItem(fbKey()))||[]}catch(e){return[]}}
+function saveFB(list){try{localStorage.setItem(fbKey(),JSON.stringify(list))}catch(e){}}
+let fbStars=0;
+function showFeedback(){
+  curView='feedback';renderTOC();fbStars=0;
+  document.getElementById('pane').innerHTML=`
+    <div class="feedback-sec">
+      <h3>💬 교육 소감 · 소통 창고</h3>
+      <p class="sub">${cur.code} 교육은 어땠나요? 별점과 소감을 남겨 다른 교육생들과 나눠보세요. <b style="color:var(--blue-deep)">소감을 제출해야 수료증이 발급됩니다.</b></p>
+      <div class="field"><label>이번 교육 만족도</label>
+        <div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<span class="star" data-n="${n}" onclick="setStar(${n})">★</span>`).join('')}</div></div>
+      <div class="field"><label>이름 또는 닉네임</label><input id="fbName" placeholder="예: 희수" maxlength="24" value="${esc(S.name||'')}"></div>
+      <div class="field"><label>소감 / 질문 / 건의</label>
+        <textarea id="fbMsg" rows="4" placeholder="가장 인상 깊었던 내용, 더 알고 싶은 점, 개선 의견 등을 자유롭게 남겨주세요."></textarea></div>
+      <button class="btn primary" onclick="submitFB()">소감 등록하기</button>
+      <div id="fbStatus" style="margin-top:16px"></div>
+      <div class="fb-list" id="fbList"></div>
+    </div>`;
+  renderFBList();updateFbStatus();window.scrollTo({top:120,behavior:'smooth'});
+}
+function setStar(n){fbStars=n;document.querySelectorAll('#stars .star').forEach(s=>s.classList.toggle('on',(+s.dataset.n)<=n));}
+function submitFB(){
+  const name=(document.getElementById('fbName').value||'익명').trim()||'익명';
+  const msg=(document.getElementById('fbMsg').value||'').trim();
+  if(!msg){document.getElementById('fbMsg').focus();return;}
+  const list=loadFB();list.unshift({name,msg,stars:fbStars||0,date:new Date().toISOString()});saveFB(list);
+  const p=ensure(cur.id);
+  if(!p.feedbackDone){p.feedbackDone=true;if(!p.fbAwd){p.fbAwd=true;award(20);}}
+  checkComplete(cur.id);refreshBadges();save();syncChrome();
+  document.getElementById('fbName').value='';document.getElementById('fbMsg').value='';setStar(0);fbStars=0;
+  renderFBList();renderTOC();updateFbStatus();
+  if(!isComplete(cur.id))toast('소감이 등록되었어요. 고마워요! 🌱');
+}
+function updateFbStatus(){
+  const el=document.getElementById('fbStatus');if(!el)return;
+  const p=S.progress[cur.id]||{};
+  if(isComplete(cur.id)){
+    el.innerHTML=`<div class="callout"><b>🎉 수료 조건을 모두 충족했어요!</b>이제 수료증을 받을 수 있습니다.
+      <div style="margin-top:10px"><button class="btn gold" onclick="openCert('${cur.id}')">🎓 수료증 받기</button></div></div>`;
+  } else if(p.feedbackDone){
+    const need=[];
+    if(readCount(cur.id)!==cur.chapters.length)need.push('모든 챕터 완료');
+    if(!p.quizPassed)need.push('퀴즈 80점 이상');
+    el.innerHTML=`<div class="callout tip"><b>소감 제출 완료 ✓</b>수료까지 남은 조건: ${need.join(', ')||'없음'}</div>`;
+  } else el.innerHTML='';
+}
+function renderFBList(){
+  const list=loadFB(),el=document.getElementById('fbList');
+  if(!list.length){el.innerHTML=`<h4>등록된 소감</h4><div class="empty">아직 등록된 소감이 없어요. 첫 소감을 남겨보세요! 🌱</div>`;return;}
+  el.innerHTML=`<h4>등록된 소감 (${list.length})</h4>`+list.map(f=>`
+    <div class="fb-item"><div class="fh">
+      <span class="fname">${esc(f.name)} <span class="fstars">${'★'.repeat(f.stars)}${'☆'.repeat(5-f.stars)}</span></span>
+      <span class="fdate">${fmtDate(f.date)}</span></div>
+      <p class="fmsg">${esc(f.msg)}</p></div>`).join('');
+}
+
+/* ===================== DASHBOARD ===================== */
+function renderDashboard(){
+  syncChrome();
+  document.getElementById('nameInput').value=S.name||'';
+  document.getElementById('bigStats').innerHTML=`
+    <div class="bigstat"><div class="v">${S.points}</div><div class="k">학습 포인트</div></div>
+    <div class="bigstat"><div class="v">${S.streak.count}일</div><div class="k">연속 학습 🔥</div></div>
+    <div class="bigstat"><div class="v">${S.badges.length}/${BADGES.length}</div><div class="k">획득 배지</div></div>
+    <div class="bigstat"><div class="v">${completedCount()}/${STANDARDS.length}</div><div class="k">수료한 표준</div></div>`;
+  document.getElementById('dashProg').innerHTML=STANDARDS.map(s=>{
+    const pct=progressPct(s),done=isComplete(s.id);
+    return `<div class="prog-item">
+      <div class="pi-name">${s.code}<small>${s.title}</small></div>
+      <div class="pi-bar"><div class="pbar"><i style="width:${pct}%"></i></div></div>
+      <div class="pi-pct">${pct}%</div>
+      <div style="flex:0 0 110px;text-align:right">${done?`<button class="btn gold" style="padding:8px 12px" onclick="openCert('${s.id}')">🎓 수료증</button>`:`<button class="btn ghost" style="padding:8px 12px" onclick="openStd('${s.id}')">학습하기</button>`}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('dashBadges').innerHTML=BADGES.map(b=>{
+    const got=S.badges.includes(b.id);
+    return `<div class="bdg ${got?'earned':''}"><div class="ic">${got?b.icon:'🔒'}</div><div class="bn">${b.name}</div><div class="bd">${b.desc}</div></div>`;
+  }).join('');
+}
+
+/* ===================== GLOSSARY ===================== */
+function renderGlossary(q){
+  q=(q||'').trim().toLowerCase();
+  const list=GLOSSARY.filter(g=>!q||g.ko.toLowerCase().includes(q)||g.en.toLowerCase().includes(q)||g.def.toLowerCase().includes(q)||g.std.toLowerCase().includes(q));
+  const el=document.getElementById('glList');
+  if(!list.length){el.innerHTML=`<div class="empty">"${esc(q)}" 검색 결과가 없어요.</div>`;return;}
+  el.innerHTML=list.map(g=>`<div class="gl-item"><div class="gt">
+    <span class="gko">${esc(g.ko)}</span><span class="gen">${esc(g.en)}</span><span class="gstd">${g.std}</span>
+    </div><p class="gdef">${esc(g.def)}</p></div>`).join('');
+}
+
+/* ===================== CERTIFICATE ===================== */
+let certStd=null;
+function openCert(id){
+  certStd=stdById(id);const p=S.progress[id];
+  if(!p||!p.completedAt){toast('아직 이 표준을 완료하지 않았어요.');return;}
+  showView('certificate');
+  document.getElementById('certName').value=S.name||'';
+  drawCert();
+}
+function updateCertName(v){setName(v);drawCert();}
+function drawCert(){
+  if(!certStd)return;const p=S.progress[certStd.id];
+  const name=(S.name||'').trim()||'____________';
+  const d=p.completedAt?new Date(p.completedAt):new Date();
+  const ds=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';
+  document.getElementById('cert-print').innerHTML=`
+    <div class="cert-org">AIVIS · AI-DRIVEN PATHOLOGY</div>
+    <svg class="cert-mascot" viewBox="0 0 200 240"><use href="#m-clover"/></svg>
+    <div class="cert-title">수 료 증</div>
+    <div class="cert-sub">CERTIFICATE OF COMPLETION</div>
+    <div class="cert-name">${esc(name)}</div>
+    <div class="cert-body">위 사람은 AIVIS Regulatory Affairs Study 과정 중<br>
+      <span class="cert-std">${certStd.code} · ${certStd.title}</span><br>
+      교육을 모든 챕터에 걸쳐 성실히 이수하고<br>
+      평가 퀴즈를 <b>${p.quizBest}점</b>으로 통과하였기에 이 수료증을 수여합니다.</div>
+    <div class="cert-foot"><div>수료일 · <b>${ds}</b></div><div>발급 · <b>AIVIS Inc.</b></div></div>`;
+}
+
+/* ===================== UTIL ===================== */
+function esc(s){return (s+'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmtDate(iso){const d=new Date(iso);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);}
+function celebrate(){
+  const colors=['#9DB2D6','#7E97C4','#5E7AAE','#A88B78','#E0A93B','#3FAE78'];
+  for(let i=0;i<60;i++){
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2+Math.random()*1.6)+'s';
+    c.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4200);
+  }
+}
+
+/* init */
+/* ===== 듀오링고식 요소: 사운드·하트·복습·잠금 ===== */
+let _audioCtx=null;
+function _ac(){if(!_audioCtx){try{_audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return _audioCtx;}
+function _tone(freq,start,dur,type,vol){const ac=_ac();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=freq;const t0=ac.currentTime+start;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol||0.14,t0+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.start(t0);o.stop(t0+dur+0.03);}
+function _noise(dur){const ac=_ac();if(!ac)return null;const len=Math.max(1,Math.floor(ac.sampleRate*dur));const buf=ac.createBuffer(1,len,ac.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;return buf;}
+function _clap(t){const ac=_ac();if(!ac)return;const buf=_noise(0.05);if(!buf)return;const src=ac.createBufferSource();src.buffer=buf;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1400+Math.random()*1400;bp.Q.value=0.7;const g=ac.createGain();src.connect(bp);bp.connect(g);g.connect(ac.destination);const t0=ac.currentTime+t;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.16+Math.random()*0.12,t0+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.06);src.start(t0);src.stop(t0+0.09);}
+function _applause(dur){const ac=_ac();if(!ac)return;const n=Math.floor(dur*30);for(let i=0;i<n;i++)_clap(Math.random()*dur);for(let i=0;i<8;i++)_clap(i*0.05);}
+function sfx(name){
+  if(typeof S!=='undefined'&&S&&S.muted)return;
+  const ac=_ac();if(!ac)return;if(ac.state==='suspended'){try{ac.resume();}catch(e){}}
+  if(name==='correct'){[[784,0],[988,0.12],[1319,0.24]].forEach(function(a){_tone(a[0],a[1],0.42,'sine',0.18);_tone(a[0]*2,a[1],0.28,'sine',0.05);});_tone(1760,0.30,0.5,'triangle',0.07);}
+  else if(name==='wrong'){_tone(196,0,0.34,'square',0.13);_tone(184,0,0.34,'sawtooth',0.05);_tone(150,0.17,0.3,'square',0.12);}
+  else if(name==='click'){_tone(587,0,0.06,'triangle',0.07);}
+  else if(name==='combo'){[880,1108,1480,1760].forEach(function(f,i){_tone(f,i*0.06,0.16,'triangle',0.14);});}
+  else if(name==='goal'){[523,659,784,1046,1319].forEach(function(f,i){_tone(f,i*0.1,0.26,'triangle',0.16);});_applause(1.0);}
+  else if(name==='streak'){[659,659,988,1319].forEach(function(f,i){_tone(f,i*0.12,0.24,'sine',0.16);});}
+  else if(name==='fanfare'){[[523,0],[659,0.12],[784,0.24],[1047,0.4]].forEach(function(a){_tone(a[0],a[1],0.5,'sawtooth',0.12);_tone(a[0]*1.5,a[1],0.4,'triangle',0.05);});[1047,1319,1568].forEach(function(f){_tone(f,0.62,0.85,'sawtooth',0.1);});_applause(2.0);}
+  else if(name==='complete'){[[523,0],[659,0.1],[784,0.2],[1047,0.32],[1319,0.46]].forEach(function(a){_tone(a[0],a[1],0.55,'sawtooth',0.12);});[1568,1319,1047].forEach(function(f,i){_tone(f,0.7+i*0.05,0.5,'triangle',0.07);});_applause(2.2);}
+}
+function toggleMute(){S.muted=!S.muted;save();initMute();if(!S.muted)sfx('click');}
+function abAnim(el,cls){if(!el)return;el.classList.remove('anim-correct','anim-wrong');void el.offsetWidth;el.classList.add(cls);}
+function initMute(){const b=document.getElementById('muteBtn');if(b)b.textContent=S.muted?'🔇':'🔊';}
+function resetAll(){if(!confirm('정말 모든 학습 기록(진도·포인트·배지·수료증·소감)을 초기화할까요? 되돌릴 수 없어요.'))return;try{localStorage.removeItem('AIVIS_STATE');const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('aivis_fb_')===0)ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}location.reload();}
+function normalizeState(){if(!S.daily||typeof S.daily!=='object')S.daily={date:'',xp:0};if(!S.wrong)S.wrong={};if(S.muted===undefined)S.muted=false;}
+function crownFor(id){const p=S.progress[id];if(!p)return '';if(p.quizBest>=100)return ' <span class="crown" title="만점 크라운">👑</span>';if(p.quizBest>=90)return ' <span class="crown" title="금메달">🥇</span>';if(p.quizBest>=80)return ' <span class="crown" title="은메달">🥈</span>';return '';}
+function chapUnlocked(id,i){if(i<=0)return true;const p=S.progress[id]||{read:{}};return !!(p.read&&p.read[i-1]);}
+function allRead(id){const std=stdById(id);return readCount(id)===std.chapters.length;}
+function heartsHTML(){let h='';for(let k=0;k<MAXHEARTS;k++){h+='<span class="heart '+(k<qHearts?'':'lost')+'">❤️</span>';}return h;}
+function addWrong(id,qi){if(!S.wrong)S.wrong={};if(!S.wrong[id])S.wrong[id]=[];if(S.wrong[id].indexOf(qi)<0){S.wrong[id].push(qi);save();}}
+function removeWrong(id,qi){if(S.wrong&&S.wrong[id]){S.wrong[id]=S.wrong[id].filter(function(x){return x!==qi;});save();}}
+function wrongCount(id){return (S.wrong&&S.wrong[id])?S.wrong[id].length:0;}
+function startReview(){const w=(S.wrong&&S.wrong[cur.id])?S.wrong[cur.id].slice():[];if(!w.length){toast('복습할 틀린 문제가 없어요!');return;}curView='quiz';isReview=true;quizSet=w;qIdx=0;qScore=0;qHearts=HEALTHY_CELLS;qCombo=0;sfx('click');renderTOC();renderQuestion();window.scrollTo({top:120,behavior:'smooth'});}
+
+normalizeState();refreshBadges();save();renderHome();syncChrome();initMute();
+</script>
+</body>
+</html>
